@@ -9,8 +9,8 @@ export interface MountResult {
 }
 
 /**
- * Monta um fragmento HTML em um host isolado e registra a limpeza automática
- * dos efeitos entre os testes.
+ * Mounts an HTML fragment into an isolated host element and registers automatic
+ * effect cleanup between tests.
  */
 export function mount(
   html: string,

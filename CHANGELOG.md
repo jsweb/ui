@@ -1,8 +1,8 @@
 # Changelog
 
-Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
+All notable changes to this project will be documented in this file.
 
-O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e este projeto adere ao [Semantic Versioning](https://semver.org/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
@@ -10,7 +10,11 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- **Suíte de testes automatizados (Vitest + jsdom)**: Cobertura de regressão para reatividade (proxy profundo, `watch`, batching de mutadores de array e efeitos aninhados), diretivas, `:bind`, listas/`:key`, eventos e modificadores, `$refs` e `ui-cloak`. `npm test` agora executa `vitest run`; `npm run test:watch` roda em modo watch e `npm run format:check` verifica a formatação sem alterar arquivos. Vitest e jsdom entram apenas como `devDependencies`; o runtime permanece sem dependências.
+- **Automated Test Suite (Vitest + jsdom)**: Regression coverage for reactivity (deep proxy, `watch`, array mutator batching, and nested effects), directives, `:bind`, keyed lists (`:for`/`:key`), events and modifiers, `$refs`, and `ui-cloak`. `npm test` now runs `vitest run`, `npm run test:watch` runs in watch mode, and `npm run format:check` verifies formatting without modifying files. Vitest and jsdom are added strictly as `devDependencies`; the runtime remains dependency-free.
+
+### Changed
+
+- **English (US) Standardization**: Translated all documentation (`README.md`, `PROJECT.md`, `CHANGELOG.md`, `AGENTS.md`), source code comments/JSDoc, test descriptions, build script messages, and the `index.html` demo from Brazilian Portuguese to American English as the project's default language.
 
 ---
 
@@ -18,12 +22,12 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- **Diretiva Estática `ui-cloak`**: Marcador de presença que oculta o elemento via CSS (`[ui-cloak] { display: none !important; }`) até que a subárvore seja parseada, evitando FOUC. O atributo é removido automaticamente após o parsing e funciona com `:scope`, `:if` e `:for`. Por ser um marcador estático, não aceita expressão nem shorthand (diferente das diretivas `ui:*`/`:*`).
+- **Static `ui-cloak` Directive**: Presence-based marker that hides an element via CSS (`[ui-cloak] { display: none !important; }`) until its subtree is parsed, preventing FOUC. The attribute is automatically removed after parsing and composes cleanly with `:scope`, `:if`, and `:for`. As a static marker, it takes no expression and has no shorthand (unlike `ui:*`/`:*` directives).
 
 ### Fixed
 
-- **Reconciliação de listas em mutações de array**: Métodos como `splice`, `shift`, `unshift`, `sort` e `reverse` executam vários `set` internos e disparavam efeitos em estados intermediários, nos quais chaves podiam ficar temporariamente duplicadas. Isso deixava nós órfãos/duplicados no DOM. Os mutadores de array agora têm os disparos agrupados e executam os efeitos uma única vez, após o array atingir o estado final. A reconciliação de `:for` também passou a tratar chaves duplicadas transitórias sem sobrescrever nós no `Map`.
-- **Rastreamento em efeitos aninhados**: `ReactiveEffect.run()` definia `activeEffect = null` ao terminar, em vez de restaurar o efeito externo. Com efeitos aninhados (por exemplo, um `:for` cujos filhos possuem bindings próprios), o efeito externo deixava de rastrear dependências lidas após o efeito interno. O contexto de rastreamento agora é restaurado corretamente ao final de cada execução.
+- **List Reconciliation on Array Mutations**: Methods like `splice`, `shift`, `unshift`, `sort`, and `reverse` perform multiple internal `set` operations and previously triggered effects on intermediate states where keys could temporarily appear duplicated, leaving orphaned or duplicate DOM nodes. Array mutators are now batched so effects run once after the array reaches its final state. `:for` reconciliation also tracks nodes in per-key queues so transient duplicate keys never overwrite entries in the `Map`.
+- **Dependency Tracking in Nested Effects**: `ReactiveEffect.run()` previously reset `activeEffect = null` on exit instead of restoring the outer effect. With nested effects (such as a `:for` loop whose children have their own bindings), the outer effect stopped tracking dependencies read after the inner effect ran. The active tracking context is now properly stacked and restored on exit.
 
 ---
 
@@ -31,15 +35,15 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Changed
 
-- **Estrutura de Diretório da Skill para Agentes de IA**:
-  - Movimentação do arquivo de skill da raiz (`SKILL.md`) para o subdiretório dedicado [`skills/jsweb-ui/SKILL.md`](./skills/jsweb-ui/SKILL.md), em conformidade com o padrão oficial do ecossistema de Agent Skills ([skills.sh](https://skills.sh)).
-  - Garante que a instalação via `npx skills add jsweb/ui` faça o download estritamente do conteúdo da pasta da skill, evitando que arquivos de código-fonte (`src/`), artefatos de compilação (`dist/`) e configurações do repositório sejam baixados indevidamente no projeto do usuário.
-- **Automação de Build e Metadados (`publish.js`)**:
-  - Atualização do script [`publish.js`](./publish.js) para sincronizar o arquivo a partir de `skills/jsweb-ui/SKILL.md` para `dist/SKILL.md` durante a execução do comando `npm run build`.
-- **Scripts do `package.json`**:
-  - Remoção do hook de ciclo de vida `"version"` do `package.json`, mantendo o processo de build desacoplado do versionamento e centralizado no script de distribuição (`npm run dist` / `npm run push`).
-- **Documentação Interna**:
-  - Atualização dos caminhos de referência da skill nos documentos do projeto e na especificação interna [`.agents/skills/update-documentation/SKILL.md`](./.agents/skills/update-documentation/SKILL.md).
+- **AI Agent Skill Directory Structure**:
+  - Moved the skill file from the repository root (`SKILL.md`) to the dedicated subdirectory [`skills/jsweb-ui/SKILL.md`](./skills/jsweb-ui/SKILL.md), following the official Agent Skills ecosystem convention ([skills.sh](https://skills.sh)).
+  - Ensures `npx skills add jsweb/ui` downloads only the skill directory contents instead of pulling source code (`src/`), build output (`dist/`), and repository configs into user projects.
+- **Build & Metadata Automation (`publish.js`)**:
+  - Updated [`publish.js`](./publish.js) to copy `skills/jsweb-ui/SKILL.md` to `dist/SKILL.md` during `npm run build`.
+- **`package.json` Scripts**:
+  - Removed the `version` lifecycle hook from `package.json`, keeping the build decoupled from versioning and centralized in the distribution scripts (`npm run dist` / `npm run push`).
+- **Internal Documentation**:
+  - Updated skill file references across project docs and the internal workflow skill [`.agents/skills/update-documentation/SKILL.md`](./.agents/skills/update-documentation/SKILL.md).
 
 ---
 
@@ -47,17 +51,17 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Fixed
 
-- **Alvo de Publicação no NPM**: Correção do fluxo de publicação para empacotar e publicar exclusivamente o conteúdo da pasta `dist/` (`npm publish ./dist`), evitando a inclusão indevida de código-fonte (`src/`), configurações internas e arquivos desnecessários no pacote publicado.
-- **Entry Points no `package.json`**: Correção dos campos `main`, `module` e `exports` na raiz do projeto para apontar para `dist/index.umd.js` e `dist/index.es.js` (substituindo antigas referências a `ui.*`), preservando a compatibilidade em desenvolvimento local.
+- **npm Publish Target**: Fixed the release workflow to package and publish exclusively from `dist/` (`npm publish ./dist`), preventing source files (`src/`), internal configs, and extraneous files from being included in the published npm package.
+- **`package.json` Entry Points**: Fixed `main`, `module`, and `exports` in the root `package.json` to point to `dist/index.umd.js` and `dist/index.es.js` (replacing legacy `ui.*` paths), preserving local development compatibility.
 
 ### Changed
 
-- **Scripts de Publicação e Automação**:
-  - Adicionado script `npm run dist` (`npm run build && npm publish ./dist`) para build e publicação direta da pasta `dist/`.
-  - Atualizado `npm run push` para executar `git push && git push --tags && npm run dist`.
-  - Migrado hook de ciclo de vida de `preversion` para `version` no `package.json`, garantindo que o build e o script `publish.js` executem após o incremento da versão, sincronizando o número correto em `dist/package.json`.
-- **Salvaguarda contra Publicação na Raiz**: Adicionado script `prepublishOnly` no `package.json` da raiz para abortar execuções acidentais de `npm publish` fora da pasta `dist/`.
-- **Declarações de Tipos Limpas no Build**: Configurado `include: ['src']` no plugin `vite-plugin-dts` em `vite.config.ts`, impedindo que arquivos como `vite.config.d.ts` vazassem para a pasta de distribuição.
+- **Release & Automation Scripts**:
+  - Added `npm run dist` (`npm run build && npm publish ./dist`) to build and publish directly from `dist/`.
+  - Updated `npm run push` to run `git push && git push --tags && npm run dist`.
+  - Moved the lifecycle hook from `preversion` to `version` in `package.json` so the build and `publish.js` run after version bumping, syncing the new version into `dist/package.json`.
+- **Root Publish Guardrail**: Added a `prepublishOnly` script to the root `package.json` to abort accidental `npm publish` runs outside `dist/`.
+- **Clean Type Declarations**: Configured `include: ['src']` in `vite-plugin-dts` inside `vite.config.ts` so files like `vite.config.d.ts` no longer leak into `dist/`.
 
 ---
 
@@ -65,14 +69,14 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- **Tipagem Contextual `ThisType<T & ScopeContext>`**: Inclusão de `ThisType` na assinatura de `reactive` e `createScope`, fornecendo autocomplete e tipagem estrita de `this` em métodos e _getters_ de objetos literais, com acesso direto a `$refs`, `$emit` e `$el` como propriedades não-opcionais.
-- **Classe Base `Scope` e Interface `ScopeContext`**: Exportação da classe utilitária `Scope` e da interface `ScopeContext` para suporte nativo e tipado a arquiteturas orientadas a objetos (`class MyScope extends Scope`). Na classe `Scope`, `$el` e `$refs` são propriedades somente leitura (com `$refs` mantendo sua instância original de Map viva) e `$emit` como método `protected` com disparo nativo em `$el`, permitindo sobrescrita (`override`) nas subclasses.
-- **Tipagem Genérica em `watch<T>`**: Aprimoramento da assinatura de `watch` para inferência de tipos em `newValue` e `oldValue`.
-- **Skill Aberta para Agentes de IA (`SKILL.md`)**: Arquivo [`skills/jsweb-ui/SKILL.md`](./skills/jsweb-ui/SKILL.md) para integração direta com agentes de IA via `npx skills add jsweb/ui`.
-- **Skill de Workspace (`update-documentation`)**: Skill em [`.agents/skills/update-documentation/SKILL.md`](./.agents/skills/update-documentation/SKILL.md) para auditoria e sincronização contínua de documentação.
-- **Histórico Semântico de Versões (`CHANGELOG.md`)**: Arquivo [`CHANGELOG.md`](./CHANGELOG.md) baseado no padrão Keep a Changelog.
-- **Automação de Build e Metadados**: Atualização do script [`publish.js`](./publish.js) para sincronizar `SKILL.md` e `CHANGELOG.md` na pasta `dist/` durante o build do pacote NPM.
-- **Script de Publicação**: Adicionado script `npm run push` no `package.json` para automatizar o envio de tags git e publicação no NPM.
+- **Contextual `ThisType<T & ScopeContext>` Typing**: Added `ThisType` to the `reactive` and `createScope` signatures, delivering autocomplete and strict `this` typing in object literal methods and getters, with direct non-optional access to `$refs`, `$emit`, and `$el`.
+- **`Scope` Base Class & `ScopeContext` Interface**: Exported the `Scope` utility class and `ScopeContext` interface for typed object-oriented scopes (`class MyScope extends Scope`). On `Scope`, `$el` and `$refs` are read-only properties (keeping `$refs`'s original `Map` instance intact) and `$emit` is a `protected` method dispatching on `$el` that subclasses can override (`override`).
+- **Generic Typing on `watch<T>`**: Improved `watch` type signatures for `newValue` and `oldValue` inference.
+- **Open AI Agent Skill (`SKILL.md`)**: Added [`skills/jsweb-ui/SKILL.md`](./skills/jsweb-ui/SKILL.md) for direct integration with AI coding agents via `npx skills add jsweb/ui`.
+- **Workspace Skill (`update-documentation`)**: Added [`.agents/skills/update-documentation/SKILL.md`](./.agents/skills/update-documentation/SKILL.md) for ongoing documentation auditing and synchronization.
+- **Semantic Changelog (`CHANGELOG.md`)**: Added [`CHANGELOG.md`](./CHANGELOG.md) following Keep a Changelog.
+- **Build & Metadata Automation**: Updated [`publish.js`](./publish.js) to sync `SKILL.md` and `CHANGELOG.md` into `dist/` during the npm package build.
+- **Publish Script**: Added `npm run push` to `package.json` to automate pushing git tags and publishing to npm.
 
 ---
 
@@ -80,11 +84,11 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- **Diretiva `:ref` / `ui:ref`**: Indexação reativa de elementos DOM no helper contextual `$refs` (`Map`).
-- **Refs Aninhadas em Listas**: Em loops `:for` com `:key`, `$refs.get(name)` retorna um `Map` aninhado indexado pela chave do item (`$key`).
-- **Cleanup Automático de Refs**: Remoção de referências do `$refs` quando nós são destruídos por `:if` ou `:for`.
-- **Modificador de Evento `.outside`**: Captura cliques e eventos fora do elemento (ideal para modais e dropdowns) com remoção automática do listener no `document` ao desconectar o nó.
-- **Reconciliação e Reciclagem de Nós DOM em Listas**: Rastreamento de nós pelo `:key` em `:for`, reaproveitando instâncias existentes e evitando reflows desnecessários.
+- **`:ref` / `ui:ref` Directive**: Indexes DOM elements into the contextual `$refs` `Map`.
+- **Nested List Refs**: Inside `:for` loops with `:key`, `$refs.get(name)` returns a nested `Map` keyed by item key (`$key`).
+- **Automatic Ref Cleanup**: Automatically unregisters elements from `$refs` when nodes are cleaned up.
+- **`.outside` Event Modifier**: Captures clicks and events occurring outside the element (ideal for modals and dropdowns) with automatic `document` listener cleanup on teardown.
+- **List DOM Node Reconciliation & Recycling**: Tracks `:for` nodes by `:key`, recycling existing DOM instances to avoid unnecessary reflows.
 
 ---
 
@@ -92,7 +96,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Refactored
 
-- Limpeza de imports e remoção de código não utilizado no parser e no core.
+- Cleaned up unused imports and dead code in the parser and reactivity core.
 
 ---
 
@@ -100,7 +104,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Suporte aprimorado à função `watch` com observação profunda (_deep traverse_) e suporte a `{ immediate: true }`.
+- Enhanced `watch` with deep traversal (`traverse`) and `{ immediate: true }` support.
 
 ---
 
@@ -108,8 +112,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- **Diretiva `:class` / `ui:class`**: Bind reativo de classes CSS via objeto booleano, array ou string, preservando classes estáticas.
-- **Diretiva `:style` / `ui:style`**: Bind reativo para estilos inline com limpeza automática de propriedades removidas.
+- **`:class` / `ui:class` Directive**: Reactive CSS class binding supporting boolean objects, arrays, and strings while preserving static classes.
+- **`:style` / `ui:style` Directive**: Reactive inline style binding with automatic removal of cleared properties.
 
 ---
 
@@ -117,8 +121,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Fixed
 
-- Tratamento de erros nas funções de avaliação (`evaluate` e `evaluateEvent`).
-- Ajuste no contexto `this` para getters em propriedades computadas.
+- Improved error handling in expression evaluation (`evaluate` and `evaluateEvent`).
+- Fixed `this` binding for getters used as computed properties.
 
 ---
 
@@ -126,7 +130,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Suporte automático a propriedades computadas via _getters_ nativos (`get prop() { ... }`) em objetos envolvidos por `reactive()`.
+- Automatic support for computed properties via native JavaScript getters (`get prop() { ... }`) on `reactive()` objects.
 
 ---
 
@@ -134,11 +138,11 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Script de automação `preversion` no `package.json` para executar o build antes de gerar versões.
+- Added `preversion` script to `package.json` to run the build before version bumps.
 
 ### Refactored
 
-- Remoção da função legada `hasDirective`.
+- Removed legacy `hasDirective` helper.
 
 ---
 
@@ -146,7 +150,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Refactored
 
-- Simplificação do logging de avisos no motor de avaliação.
+- Simplified warning logging in the expression evaluator.
 
 ---
 
@@ -154,7 +158,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Script `publish.js` para geração de pacote mínimo em `dist/` e automação de publicação NPM.
+- Added `publish.js` script to generate a minimal package in `dist/` and streamline npm publishing.
 
 ---
 
@@ -162,8 +166,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Exportação da API `watch(source, callback, options?)` para observação de estados reativos.
-- Reorganização dos exports principais (`createScope`, `reactive`, `watch`).
+- Exported the `watch(source, callback, options?)` API for observing reactive state.
+- Reorganized main exports (`createScope`, `reactive`, `watch`).
 
 ---
 
@@ -171,8 +175,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Injeção do helper contextual `$emit(eventName, detail?)` para disparo de `CustomEvent` nativos (`bubbles: true`, `composed: true`).
-- Padronização do nome do método de montagem para `createScope`.
+- Injected the `$emit(eventName, detail?)` context helper for dispatching native `CustomEvent`s (`bubbles: true`, `composed: true`).
+- Standardized the mounting API name to `createScope`.
 
 ---
 
@@ -180,9 +184,9 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 
 ### Added
 
-- Primeiro lançamento estável do `@jsweb/ui`.
-- Motor de reatividade de grão fino baseado em `Proxy` e `ReactiveEffect` (sem Virtual DOM).
-- Avaliador de expressões dinâmicas em sandbox.
-- Diretivas fundamentais: `ui:scope`, `ui:text`, `ui:bind`, `ui:if`, `ui:for`, `ui:[attr]` e `ui@[event]`.
-- Modificadores de evento `.prevent`, `.stop` e `.self`.
-- Distribuição dual: ESM para bundlers e UMD/Standalone para uso direto via CDN.
+- First stable release of `@jsweb/ui`.
+- Fine-grained `Proxy` + `ReactiveEffect` reactivity engine (no Virtual DOM).
+- Sandboxed dynamic expression evaluator.
+- Core directives: `ui:scope`, `ui:text`, `ui:bind`, `ui:if`, `ui:for`, `ui:[attr]`, and `ui@[event]`.
+- Event modifiers: `.prevent`, `.stop`, and `.self`.
+- Dual distribution: ESM for bundlers and UMD/Standalone for direct CDN usage.

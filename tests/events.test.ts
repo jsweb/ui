@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { reactive } from '../src/index'
 import { mount } from './helpers/mount'
 
-describe('eventos', () => {
-  it('chama uma referência direta como função recebendo $event', () => {
+describe('events', () => {
+  it('invokes a direct function reference with $event', () => {
     const handler = vi.fn()
     const state = reactive({ handler })
     const { host } = mount(
@@ -19,7 +19,7 @@ describe('eventos', () => {
     expect(handler.mock.calls[0][0]).toBeInstanceOf(Event)
   })
 
-  it('executa expressões inline e expõe $event', () => {
+  it('evaluates inline expressions and exposes $event', () => {
     const handler = vi.fn()
     const state = reactive({ count: 0, handler })
     const { host } = mount(
@@ -39,11 +39,11 @@ describe('eventos', () => {
     expect(handler.mock.calls[0][0]).toBeInstanceOf(Event)
   })
 
-  it('aplica .prevent', () => {
+  it('applies .prevent', () => {
     const handler = vi.fn()
     const state = reactive({ handler })
     const { host } = mount(
-      `<a id="link" href="#destino" @click.prevent="handler">link</a>`,
+      `<a id="link" href="#target" @click.prevent="handler">link</a>`,
       state,
     )
     const link = host.querySelector<HTMLAnchorElement>('#link')!
@@ -58,7 +58,7 @@ describe('eventos', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
-  it('aplica .stop', () => {
+  it('applies .stop', () => {
     const handler = vi.fn()
     const parent = vi.fn()
     const state = reactive({ handler })
@@ -74,7 +74,7 @@ describe('eventos', () => {
     expect(parent).not.toHaveBeenCalled()
   })
 
-  it('aplica .self', () => {
+  it('applies .self', () => {
     const handler = vi.fn()
     const state = reactive({ handler })
     const { host } = mount(
@@ -92,7 +92,7 @@ describe('eventos', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
-  it('aplica .outside e remove o listener ao desmontar', () => {
+  it('applies .outside and removes the listener on unmount', () => {
     const handler = vi.fn()
     const state = reactive({ handler })
     const { host, dispose } = mount(
@@ -119,7 +119,7 @@ describe('eventos', () => {
     expect(handler).toHaveBeenCalledTimes(2)
   })
 
-  it('dispara eventos customizados com $emit', () => {
+  it('dispatches custom events with $emit', () => {
     const state = reactive({})
     const { host } = mount(
       `<button id="emit" @click="$emit('saved', { id: 1 })"></button>`,
@@ -135,7 +135,7 @@ describe('eventos', () => {
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ id: 1 })
   })
 
-  it('ignora handlers de elementos desconectados', () => {
+  it('ignores handlers on disconnected elements', () => {
     const handler = vi.fn()
     const state = reactive({ handler })
     const { host } = mount(

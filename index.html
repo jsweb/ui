@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JS Web UI Test</title>
+    <title>JS Web UI Demo</title>
     <style>
       .box {
         padding: 20px;
@@ -25,9 +25,9 @@
 
       const scope = reactive({
         count: 0,
-        inc: 'Incremento',
-        dec: 'Decremento',
-        model: 'Exemplo',
+        inc: 'Increment',
+        dec: 'Decrement',
+        model: 'Example',
         items: ['A', 'B', 'C'],
         active: false,
         color: '#42b883',
@@ -55,8 +55,8 @@
           this.items.pop()
         },
         logEvent(e, ...args) {
-          console.log('Evento recebido:', e, args)
-          this.items.push(`Evento ${e.type}`)
+          console.log('Event received:', e, args)
+          this.items.push(`Event ${e.type}`)
         },
         toggleActive() {
           this.active = !this.active
@@ -70,22 +70,22 @@
           if (input) {
             input.focus()
             input.style.outline = '2px solid blue'
-            console.log('Single ref resgatada com sucesso:', input)
+            console.log('Single ref retrieved successfully:', input)
           }
         },
         focusListItem(idx) {
           const inputMap = this.$refs.get('itemInput')
-          console.log('Nested Map de refs da lista:', inputMap)
+          console.log('Nested list refs Map:', inputMap)
           const el = inputMap?.get(idx)
           if (el) {
             el.focus()
             el.select()
-            console.log(`Elemento da chave ${idx} resgatado:`, el)
+            console.log(`Element for key ${idx} retrieved:`, el)
           }
         },
         logRefs() {
-          console.log('Todas as $refs indexadas no Map:', this.$refs)
-          alert(`Refs mapeadas: ${Array.from(this.$refs.keys()).join(', ')}`)
+          console.log('All $refs indexed in Map:', this.$refs)
+          alert(`Mapped refs: ${Array.from(this.$refs.keys()).join(', ')}`)
         },
       })
 
@@ -100,7 +100,7 @@
       <div
         ui-cloak
         :scope="{
-          cloakStatus: 'ui-cloak removido: conteúdo liberado após o parsing.',
+          cloakStatus: 'ui-cloak removed: content revealed after parsing.',
         }"
         style="
           padding: 8px 12px;
@@ -111,40 +111,40 @@
       >
         <span :text="cloakStatus"></span>
       </div>
-      <p>Contador: <span :text="count"></span></p>
+      <p>Counter: <span :text="count"></span></p>
       <button :text="inc" @click="increment">+</button>
       <button :text="dec" @click="decrement">-</button>
 
       <div style="margin-top: 20px">
-        <button @click="zero" :disabled="!count">Zerar</button>
+        <button @click="zero" :disabled="!count">Reset</button>
       </div>
 
       <div
         :if="count > 0"
         style="margin-top: 20px; padding: 10px; border: 1px solid green"
       >
-        O contador é maior que zero!
+        Counter is greater than zero!
       </div>
 
       <div style="margin-top: 20px">
-        <h3>Lista:</h3>
+        <h3>List:</h3>
         <div style="margin-bottom: 10px">
           <input
             type="text"
             :bind="model"
             :ref="inputModel"
-            placeholder="Digite algo..."
+            placeholder="Type something..."
           />
-          <p>Você vai adicionar: <strong :text="model"></strong></p>
-          <button @click="addItem">Adicionar Item</button>
-          <button @click="removeItem">Remover Item</button>
+          <p>You are going to add: <strong :text="model"></strong></p>
+          <button @click="addItem">Add Item</button>
+          <button @click="removeItem">Remove Item</button>
           <button @click="focusInputModel">
-            Focar Campo via this.$refs.get('inputModel')
+            Focus Input via this.$refs.get('inputModel')
           </button>
-          <button @click="logRefs">Inspecionar $refs no Console</button>
-          <button @click="logEvent">Testar Evento (Sem Parênteses)</button>
+          <button @click="logRefs">Inspect $refs in Console</button>
+          <button @click="logEvent">Test Event (Without Parentheses)</button>
           <button @click="logEvent($event, 'A', 'B', 'C')">
-            Testar Evento (Com Parênteses)
+            Test Event (With Parentheses)
           </button>
         </div>
         <ul>
@@ -152,7 +152,7 @@
             <span :text="item.index"></span>:
             <input type="text" :value="item.value" :ref="itemInput" />
             <button @click="focusListItem(item.index)">
-              Focar este input ($refs.get('itemInput').get($key))
+              Focus this input ($refs.get('itemInput').get($key))
             </button>
           </li>
         </ul>
@@ -161,20 +161,20 @@
       <hr />
 
       <div style="margin-top: 20px">
-        <h3>Testes de :class e :style</h3>
+        <h3>:class and :style Tests</h3>
         <div
           class="box"
           :class="{ active }"
           :style="{ backgroundColor: color, opacity: count ? 1 : 0.5 }"
         >
-          Caixa de teste! Ativa: <strong :text="active"></strong>
+          Test box! Active: <strong :text="active"></strong>
         </div>
 
         <div style="margin-top: 10px">
-          <button @click="toggleActive">Alternar Classe 'active'</button>
+          <button @click="toggleActive">Toggle 'active' Class</button>
 
           <label style="margin-left: 10px">
-            Cor de Fundo:
+            Background Color:
             <input type="color" :bind="color" />
           </label>
         </div>
@@ -183,28 +183,28 @@
       <hr />
 
       <div style="margin-top: 20px" @custom-event="handleCustomEvent">
-        <h3>Teste de $emit (Comunicação de Eventos)</h3>
-        <p>A div pai está escutando <code>@custom-event</code>.</p>
+        <h3>$emit Test (Event Communication)</h3>
+        <p>The parent div is listening to <code>@custom-event</code>.</p>
 
-        <!-- Escopo Filho Simulado -->
+        <!-- Simulated Child Scope -->
         <div
-          :scope="{ component: 'Componente Interno' }"
+          :scope="{ component: 'Inner Component' }"
           style="
             padding: 0 15px 15px 15px;
             border: 2px dashed silver;
             margin-top: 10px;
           "
         >
-          <p>Nome interno: <strong :text="component"></strong></p>
+          <p>Inner name: <strong :text="component"></strong></p>
           <button
             @click="
               $emit(
                 'custom-event',
-                { message: `Mensagem enviada do ${component}` },
+                { message: `Message sent from ${component}` },
               )
             "
           >
-            Disparar evento para o pai
+            Emit event to parent
           </button>
         </div>
       </div>

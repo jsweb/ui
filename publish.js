@@ -6,11 +6,11 @@ const source = resolve(root, 'package.json')
 const target = resolve(root, 'dist/package.json')
 const pkgInfo = JSON.parse(readFileSync(source, 'utf8'))
 
-// 1. Remove campos que não são necessários no pacote publicado
+// 1. Remove fields that are not needed in the published package
 delete pkgInfo.scripts
 delete pkgInfo.devDependencies
 
-// 2. Ajusta os caminhos dos arquivos, pois o root do pacote agora será a pasta dist/
+// 2. Rewrite entry paths since the published package root will be dist/
 pkgInfo.main = 'index.umd.js'
 pkgInfo.module = 'index.es.js'
 pkgInfo.types = 'index.d.ts'
@@ -22,10 +22,10 @@ pkgInfo.exports = {
   },
 }
 
-// 3. Salva o package.json modificado dentro da pasta dist/
+// 3. Write the minimal package.json into dist/
 writeFileSync(target, JSON.stringify(pkgInfo, null, 2))
 
-// 4. Copia arquivos de metadados importantes para o NPM
+// 4. Copy essential package metadata files for npm
 copyFileSync(resolve(root, 'LICENSE'), resolve(root, 'dist/LICENSE'))
 copyFileSync(
   resolve(root, 'skills/jsweb-ui/SKILL.md'),
@@ -34,6 +34,4 @@ copyFileSync(
 copyFileSync(resolve(root, 'README.md'), resolve(root, 'dist/README.md'))
 copyFileSync(resolve(root, 'CHANGELOG.md'), resolve(root, 'dist/CHANGELOG.md'))
 
-console.log(
-  '✅ Arquivo package.json mínimo e metadados preparados na pasta dist/',
-)
+console.log('✅ Minimal package.json and metadata prepared in dist/')

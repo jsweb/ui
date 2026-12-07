@@ -1,22 +1,22 @@
 # @jsweb/ui
 
-## Introdução
+## Introduction
 
-O `@jsweb/ui` é um micro-framework frontend escrito em TypeScript, projetado para ser uma ferramenta leve, rápida e flexível para o desenvolvimento de interfaces de usuário. Ele combina a reatividade moderna de frameworks como Vue 3 (Composition API) com a simplicidade de uso direto no HTML, semelhante ao Alpine.js.
+`@jsweb/ui` is a lightweight, fast, and flexible frontend micro-framework written in TypeScript with **zero runtime dependencies**. It combines the modern fine-grained reactivity of Vue 3 (Composition API) with the simplicity of declarative HTML attributes inspired by Alpine.js.
 
-### Pilares Arquiteturais
+### Architectural Pillars
 
-- **Sem Virtual DOM**: Utiliza reatividade de grão fino (Fine-grained reactivity) via `Proxy` para atualizações diretas no DOM real.
-- **Distribuição Dupla**:
-  - **Standalone**: Arquivo único (IIFE/UMD) para inclusão via `<script src="...">`.
-  - **Module**: Pacote ESM com exports nomeados para suporte a Tree-Shaking.
-- **Contexto Híbrido**: Suporta definição de estado via Objetos Literais (POJOs) ou Classes TypeScript.
-- **Template Engine**: Baseado em atributos customizados no HTML (`ui:*` para diretivas e `ui@*` para eventos, com shorthands `@`, `:`).
-  - Suporte completo a **modificadores de eventos** encadeados (`.prevent`, `.stop`, `.self`, `.outside`).
+- **No Virtual DOM**: Uses fine-grained reactivity powered by `Proxy` to apply updates directly to real DOM nodes.
+- **Dual Distribution**:
+  - **Standalone**: Single bundle (UMD) for direct inclusion via `<script src="...">`.
+  - **Module**: ESM package with named exports and full Tree-Shaking support.
+- **Hybrid Context**: Define component state using plain object literals (POJOs) or TypeScript classes extending `Scope`.
+- **Template Engine**: Declarative custom HTML attributes (`ui:*` for directives and `ui@*` for events, with concise `:` and `@` shorthands).
+  - Full support for chained **event modifiers** (`.prevent`, `.stop`, `.self`, `.outside`).
 
-## Instalação
+## Installation
 
-### NPM
+### npm
 
 ```bash
 npm i @jsweb/ui
@@ -28,63 +28,63 @@ npm i @jsweb/ui
 <script src="https://unpkg.com/@jsweb/ui"></script>
 ```
 
-## Diretivas Disponíveis
+## Available Directives
 
-O framework utiliza um sistema de atributos customizados para declaratividade no HTML, suportando tanto o prefixo completo (`ui:`, `ui@`) quanto a sintaxe simplificada (`:`, `@`). A exceção é o marcador estático `ui-cloak`, que usa hífen e não possui shorthand.
+The framework uses custom HTML attributes for declarative templates, supporting both the full prefix (`ui:`, `ui@`) and the shorthand syntax (`:`, `@`). The only exception is the static marker `ui-cloak`, which uses a hyphen and has no shorthand.
 
-| Diretiva     | Atalho     | Descrição                                                                         | Exemplo                                    |
-| :----------- | :--------- | :-------------------------------------------------------------------------------- | :----------------------------------------- |
-| `ui:scope`   | `:scope`   | Define o objeto de estado/contexto para o elemento e seus filhos.                 | `<div :scope="{ count: 0 }">`              |
-| `ui:text`    | `:text`    | Sincroniza o `textContent` com uma variável ou expressão.                         | `<span :text="count"></span>`              |
-| `ui:bind`    | `:bind`    | Two-way data binding para inputs, checkboxes, radios, selects e textarea.         | `<input :bind="name">`                     |
-| `ui:if`      | `:if`      | Renderização condicional no DOM (via Comment Node placeholder).                   | `<div :if="count > 0">`                    |
-| `ui:for`     | `:for`     | Renderiza listas com suporte a `in` e `of`, expondo `$index`.                     | `<li :for="item of items">`                |
-| `ui:key`     | `:key`     | Identificador único para reconciliação e reciclagem eficiente de nós DOM.         | `<li :for="item of items" :key="item.id">` |
-| `ui:class`   | `:class`   | Bind reativo para classes CSS (suporta String, Array ou Objeto booleano).         | `<div :class="{ active: isActive }">`      |
-| `ui:style`   | `:style`   | Bind reativo para estilos inline (recebe objeto chave/valor de propriedades CSS). | `<div :style="{ color: textColor }">`      |
-| `ui:ref`     | `:ref`     | Referencia elementos HTML indexados em um Map acessível via `$refs`.              | `<input :ref="myInput">`                   |
-| `ui-cloak`   | —          | Oculta o elemento via CSS até o parsing e remove o atributo em seguida.           | `<div ui-cloak>`                           |
-| `ui:[attr]`  | `:[attr]`  | Bind de atributos HTML nativos (remove se falsy, ativa se booleano `true`).       | `<button :disabled="count > 10">`          |
-| `ui@[event]` | `@[event]` | Escuta eventos DOM nativos ou customizados (com suporte a modificadores).         | `<button @click.prevent="save">`           |
+| Directive    | Shorthand  | Description                                                                         | Example                                    |
+| :----------- | :--------- | :---------------------------------------------------------------------------------- | :----------------------------------------- |
+| `ui:scope`   | `:scope`   | Defines the local state/context object for the element and its descendants.         | `<div :scope="{ count: 0 }">`              |
+| `ui:text`    | `:text`    | Synchronizes `textContent` with a variable or expression.                           | `<span :text="count"></span>`              |
+| `ui:bind`    | `:bind`    | Two-way data binding for inputs, checkboxes, radios, selects, and textareas.        | `<input :bind="name">`                     |
+| `ui:if`      | `:if`      | Conditional DOM rendering (using a Comment node placeholder).                       | `<div :if="count > 0">`                    |
+| `ui:for`     | `:for`     | Renders lists with `in` or `of` syntax, exposing `$index` and `$key`.               | `<li :for="item of items">`                |
+| `ui:key`     | `:key`     | Unique identifier for efficient list reconciliation and DOM node recycling.         | `<li :for="item of items" :key="item.id">` |
+| `ui:class`   | `:class`   | Reactive CSS class binding (supports String, Array, or boolean Object).             | `<div :class="{ active: isActive }">`      |
+| `ui:style`   | `:style`   | Reactive inline style binding (accepts a key/value object of CSS properties).       | `<div :style="{ color: textColor }">`      |
+| `ui:ref`     | `:ref`     | Registers HTML elements in a native `Map` accessible via `$refs`.                   | `<input :ref="myInput">`                   |
+| `ui-cloak`   | —          | Hides the element via CSS until parsing completes, then removes the attribute.      | `<div ui-cloak>`                           |
+| `ui:[attr]`  | `:[attr]`  | Native HTML attribute binding (removes when falsy, sets empty attribute on `true`). | `<button :disabled="count > 10">`          |
+| `ui@[event]` | `@[event]` | Listens to native or custom DOM events (with modifier support).                     | `<button @click.prevent="save">`           |
 
-### Modificadores de Eventos
+### Event Modifiers
 
-É possível encadear modificadores diretamente na sintaxe do evento (`@event.modificador` ou `ui@event.modificador`):
+You can chain modifiers directly onto the event syntax (`@event.modifier` or `ui@event.modifier`):
 
-- **`.prevent`**: Executa `$event.preventDefault()`.
-- **`.stop`**: Executa `$event.stopPropagation()`.
-- **`.self`**: Dispara o manipulador apenas quando o evento se originou exatamente no próprio elemento (`$event.target === el`).
-- **`.outside`**: Dispara quando o evento ocorre fora do elemento (ideal para fechar menus, modais e dropdowns). Gerencia o ouvinte no `document` com remoção e limpeza automáticas quando o elemento for desconectado.
+- **`.prevent`**: Calls `$event.preventDefault()`.
+- **`.stop`**: Calls `$event.stopPropagation()`.
+- **`.self`**: Fires the handler only when the event originated directly on the element itself (`$event.target === el`).
+- **`.outside`**: Fires when the event occurs outside the element (ideal for closing menus, modals, and dropdowns). Manages the `document` listener with automatic cleanup when the element is disconnected.
 
-### Variáveis e Helpers de Contexto
+### Context Variables & Helpers
 
-Dentro das expressões declaradas no HTML, o framework disponibiliza variáveis e métodos contextuais:
+Inside template expressions, the framework exposes contextual variables and methods:
 
-- **`$refs`**: Objeto `Map` nativo contendo as referências registradas via `ui:ref` / `:ref`. Em elementos simples, retorna diretamente o elemento (`this.$refs.get('name')`). Em elementos dentro de loops `ui:for` com `:key`, retorna um `Map` aninhado indexado pela chave (`this.$refs.get('name').get($key)`).
-- **`$emit(eventName, detail?)`**: Função injetada em todos os escopos para disparar `CustomEvent` nativos (`bubbles: true`, `composed: true`), facilitando a comunicação com elementos ancestrais (`@custom-event="handle"`).
-- **`$event`**: Objeto nativo do evento disparado, disponível nas expressões de manipuladores (`@click="handle($event)"`). Se você referenciar apenas a função (`@click="handle"`), ela receberá `$event` automaticamente como primeiro argumento.
-- **`$index`**: Índice numérico (base 0) da iteração atual, disponível dentro do escopo de um `ui:for` / `:for`.
+- **`$refs`**: Native `Map` containing element references registered via `ui:ref` / `:ref`. For single elements, returns the element directly (`this.$refs.get('name')`). Inside keyed `ui:for` loops, returns a nested `Map` indexed by item key (`this.$refs.get('name').get($key)`).
+- **`$emit(eventName, detail?)`**: Helper injected into every scope to dispatch native `CustomEvent`s (`bubbles: true`, `composed: true`), simplifying communication with ancestor elements (`@custom-event="handle"`).
+- **`$event`**: Native event object available inside event handler expressions (`@click="handle($event)"`). When referencing a function directly (`@click="handle"`), `$event` is passed automatically as the first argument.
+- **`$index`**: Zero-based numeric index of the current iteration inside a `ui:for` / `:for` scope.
 
-### Detalhes de Comportamento
+### Behavioral Details
 
 #### Two-Way Data Binding (`ui:bind` / `:bind`)
 
-Detecta e trata o elemento de acordo com seu tipo:
+Automatically adapts to the bound form element type:
 
-- **`input[type="checkbox"]`**: Sincroniza a propriedade booleana `checked` e atualiza no evento `change`.
-- **`input[type="radio"]`**: Marca como selecionado caso `el.value === String(valor)` e atualiza no evento `change`.
-- **`<select>`**: Sincroniza o `value` selecionado e escuta o evento `change`.
-- **`<input>` (texto, número, cor, data, etc.) e `<textarea>`**: Sincroniza `value` e atualiza em tempo real no evento `input`.
+- **`input[type="checkbox"]`**: Synchronizes the boolean `checked` property and updates on the `change` event.
+- **`input[type="radio"]`**: Marks the radio as checked when `el.value === String(value)` and updates on the `change` event.
+- **`<select>`**: Synchronizes the selected `value` and listens to the `change` event.
+- **`<input>` (text, number, color, date, etc.) and `<textarea>`**: Synchronizes `value` and updates in real time on the `input` event.
 
-#### Classes Dinâmicas (`ui:class` / `:class`)
+#### Dynamic Classes (`ui:class` / `:class`)
 
-Atualiza classes reativas preservando classes estáticas já presentes no elemento:
+Updates reactive classes while preserving static classes already defined on the element:
 
-- **Objeto**: `:class="{ active: isActive, 'has-error': error }"`
+- **Object**: `:class="{ active: isActive, 'has-error': error }"`
 - **Array**: `:class="['badge', isActive && 'badge-success']"`
 - **String**: `:class="currentClass"`
 
-#### Reconciliação Inteligente em Listas (`ui:for` / `:for` e `ui:key` / `:key`)
+#### Smart List Reconciliation (`ui:for` / `:for` and `ui:key` / `:key`)
 
 ```html
 <ul>
@@ -94,27 +94,27 @@ Atualiza classes reativas preservando classes estáticas já presentes no elemen
 </ul>
 ```
 
-Ao atualizar arrays reativos, o motor rastreia os nós pelo `:key` (ou índice por padrão) e reaproveita as instâncias existentes no DOM, evitando reflows desnecessários e mantendo estados de foco/interação. Métodos mutadores (`push`, `pop`, `splice`, `sort`, `reverse`, etc.) são aplicados em lote: os efeitos rodam uma única vez, já com o array no estado final.
+When reactive arrays change, the engine tracks nodes by `:key` (falling back to index) and recycles existing DOM instances, avoiding unnecessary reflows and preserving focus/interaction state. Array mutators (`push`, `pop`, `splice`, `sort`, `reverse`, etc.) are batched so dependent effects run only once against the final array state.
 
-#### Referências a Elementos (`ui:ref` / `:ref` e `$refs`)
+#### Element References (`ui:ref` / `:ref` and `$refs`)
 
-O atributo `ui:ref` ou `:ref` indexa o elemento diretamente em um objeto `Map` acessível via `this.$refs` em métodos ou `$refs` em templates:
+The `ui:ref` / `:ref` directive indexes an element directly into a `Map` accessible via `this.$refs` in methods or `$refs` in templates:
 
-1. **Uso Simples (Elemento Único)**:
+1. **Single Element**:
 
    ```html
    <input type="text" :ref="searchBox" />
-   <button @click="$refs.get('searchBox').focus()">Focar</button>
+   <button @click="$refs.get('searchBox').focus()">Focus</button>
    ```
 
-   No código do componente:
+   Inside component code:
 
    ```javascript
    this.$refs.get('searchBox').focus()
    ```
 
-2. **Uso em Listas (`ui:for` com `:key`)**:
-   Quando utilizado dentro de um loop com `:key`, o framework cria automaticamente um `Map` aninhado mapeando cada elemento pela chave do item:
+2. **Inside Lists (`ui:for` with `:key`)**:
+   When used inside a keyed loop, the framework automatically creates a nested `Map` indexing each element by its item key:
 
    ```html
    <ul>
@@ -124,19 +124,19 @@ O atributo `ui:ref` ou `:ref` indexa o elemento diretamente em um objeto `Map` a
    </ul>
    ```
 
-   Para resgatar o elemento de um item específico:
+   To retrieve the element for a specific item:
 
    ```javascript
    const input = this.$refs.get('userInput').get(user.id)
    input?.focus()
    ```
 
-3. **Limpeza Automática**:
-   Quando um elemento referenciado sai do DOM (seja por remoção do item em lista ou por `ui:if`), ele é desregistrado automaticamente do `Map`, evitando vazamentos de memória e referências a nós órfãos.
+3. **Automatic Cleanup**:
+   When a referenced element leaves the DOM (for example, when a list item or parent scope is cleaned up), it is automatically unregistered from `$refs`, preventing memory leaks and dangling node references.
 
-#### Ocultação Inicial (`ui-cloak`)
+#### Initial Cloaking (`ui-cloak`)
 
-Use `ui-cloak` para evitar o flash de conteúdo não processado (FOUC) antes da montagem. O framework **não injeta CSS**: adicione a regra ao seu stylesheet:
+Use `ui-cloak` to prevent a flash of unprocessed content (FOUC) before mounting. The framework does **not** inject CSS—add this rule to your stylesheet:
 
 ```css
 [ui-cloak] {
@@ -144,14 +144,14 @@ Use `ui-cloak` para evitar o flash de conteúdo não processado (FOUC) antes da 
 }
 ```
 
-`ui-cloak` é um marcador estático: funciona apenas pela presença do atributo, não recebe expressão e **não possui shorthand**. O atributo é removido automaticamente após o parsing da subárvore do elemento, de modo que o conteúdo apareça já inicializado. Também funciona com `:scope`, `:if` e `:for` (cada item clonado é desocultado após o próprio parsing).
+`ui-cloak` is a static marker: it works purely by attribute presence, takes no expression, and has **no shorthand**. The attribute is removed automatically after the element's subtree is parsed, so content appears fully initialized. It also composes cleanly with `:scope`, `:if`, and `:for` (each cloned list item is uncloaked after its own parsing).
 
-## Exemplo de Uso
+## Usage Examples
 
-### HTML
+### HTML (Standalone CDN)
 
 ```html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -161,8 +161,8 @@ Use `ui-cloak` para evitar o flash de conteúdo não processado (FOUC) antes da 
     <script>
       const scope = {
         count: 0,
-        inc: 'Incremento',
-        dec: 'Decremento',
+        inc: 'Increment',
+        dec: 'Decrement',
         increment() {
           this.count++
         },
@@ -177,7 +177,7 @@ Use `ui-cloak` para evitar o flash de conteúdo não processado (FOUC) antes da 
   <body>
     <div ui:scope="scope">
       <h1>JS Web UI</h1>
-      <p>Contador: <span ui:text="count"></span></p>
+      <p>Counter: <span ui:text="count"></span></p>
       <button ui:text="inc" @click="increment()"></button>
       <button ui:text="dec" @click="decrement()"></button>
     </div>
@@ -187,17 +187,17 @@ Use `ui-cloak` para evitar o flash de conteúdo não processado (FOUC) antes da 
 
 ### TypeScript / ESM
 
-#### Abordagem com Objeto Literal (`ThisType`)
+#### Object Literal Approach (`ThisType`)
 
-Graças ao utilitário `ThisType<T & ScopeContext>`, dentro dos métodos e _getters_ do objeto literal você tem autocomplete e tipagem estrita de `this`, incluindo as propriedades do objeto e os helpers `$refs` e `$emit`:
+Thanks to `ThisType<T & ScopeContext>`, methods and getters inside plain object literals get full autocomplete and strict `this` typing—including both state properties and the `$refs`, `$emit`, and `$el` helpers:
 
 ```typescript
 import { createScope, reactive, watch } from '@jsweb/ui'
 
 const scope = reactive({
   count: 0,
-  inc: 'Incremento',
-  dec: 'Decremento',
+  inc: 'Increment',
+  dec: 'Decrement',
 
   get double() {
     return this.count * 2
@@ -206,18 +206,18 @@ const scope = reactive({
   increment() {
     this.count++
     this.$emit('changed', this.count)
-    this.$refs.get('meuInput')?.focus()
+    this.$refs.get('myInput')?.focus()
   },
   decrement() {
     this.count--
   },
 })
 
-// Observa mudanças com suporte a tipagem genérica, oldValue/newValue e disparo imediato
+// Watch changes with generic type inference, oldValue/newValue, and immediate execution
 const unwatch = watch(
   () => scope.count,
   (newVal, oldVal) => {
-    console.log(`Contador mudou de ${oldVal} para ${newVal}`)
+    console.log(`Counter changed from ${oldVal} to ${newVal}`)
   },
   { immediate: true },
 )
@@ -225,17 +225,17 @@ const unwatch = watch(
 createScope('#container', { scope })
 ```
 
-#### Abordagem Orientada a Objetos com a Classe `Scope`
+#### Object-Oriented Approach with the `Scope` Class
 
-Você também pode utilizar classes TypeScript estendendo a classe base `Scope` fornecida pelo framework:
+You can also use TypeScript classes by extending the built-in `Scope` base class:
 
 ```typescript
 import { createScope, reactive, Scope } from '@jsweb/ui'
 
-class ContadorScope extends Scope {
+class CounterScope extends Scope {
   count = 0
-  inc = 'Incremento'
-  dec = 'Decremento'
+  inc = 'Increment'
+  dec = 'Decrement'
 
   get double() {
     return this.count * 2
@@ -244,45 +244,45 @@ class ContadorScope extends Scope {
   increment() {
     this.count++
     this.$emit('changed', this.count)
-    this.$refs.get('meuInput')?.focus()
+    this.$refs.get('myInput')?.focus()
   }
 
   decrement() {
     this.count--
   }
 
-  // É possível sobrescrever o método $emit se desejar lógica customizada:
+  // Override $emit whenever you need custom event behavior:
   protected override $emit(event: string, detail?: any) {
-    console.log(`[Contador] Evento disparado: ${event}`, detail)
+    console.log(`[Counter] Event emitted: ${event}`, detail)
     super.$emit(event, detail)
   }
 }
 
-const scope = reactive(new ContadorScope())
+const scope = reactive(new CounterScope())
 createScope('#container', { scope })
 ```
 
-## API JavaScript / TypeScript
+## JavaScript / TypeScript API
 
 ### `createScope<T>(selectorOrElement, context?)`
 
-Inicializa e amarra a reatividade ao elemento DOM ou seletor especificado.
+Initializes and mounts reactivity on the specified DOM element or selector.
 
-- **`selectorOrElement`**: Seletor CSS (ex: `'#app'`, `'body'`) ou instância de `HTMLElement`.
-- **`context`**: Objeto inicial de contexto/estado compartilhado (opcional), tipado contextualmente com `ThisType<T & ScopeContext>`. Injeta automaticamente os helpers `$emit` e `$refs`.
+- **`selectorOrElement`**: CSS selector string (e.g., `'#app'`, `'body'`) or an `HTMLElement` instance.
+- **`context`**: Optional initial state/context object, contextually typed with `ThisType<T & ScopeContext>`. Automatically injects `$el`, `$emit`, and `$refs`.
 
 ### `reactive(target)`
 
-Envolve um objeto ou array em um `Proxy` de reatividade de grão fino (_fine-grained_).
+Wraps an object or array in a fine-grained reactive `Proxy`.
 
-- **Objeto Literal**: Tipado com `ThisType<T & ScopeContext>` para inferência e autocomplete de `this` (incluindo computeds via _getters_ e helpers contextuais `$refs`, `$emit` e `$el` prontos para uso sem necessidade de `?.`).
-- **Instâncias de Classes**: Suporta instâncias que estendem `Scope` ou classes POJO personalizadas.
-- **Arrays**: Intercepta métodos de mutação (`push`, `pop`, `splice`, etc.) e gerencia dependências de tamanho (`length`).
-- **Suporta reatividade profunda** (_deep reactivity_).
+- **Object Literals**: Typed with `ThisType<T & ScopeContext>` for full `this` inference and autocomplete (including computed getters and the `$refs`, `$emit`, and `$el` helpers without needing `?.`).
+- **Class Instances**: Supports instances extending `Scope` as well as custom classes.
+- **Arrays**: Intercepts mutating methods (`push`, `pop`, `splice`, etc.) with batching and tracks `length` dependencies.
+- **Deep Reactivity**: Nested objects and arrays are lazily wrapped on access.
 
 ### `Scope`
 
-Classe base utilitária para definição de escopos orientados a objetos em TypeScript. Já possui `$el` e `$refs` implementados como somente leitura e `$emit` com implementação padrão como método `protected`, permitindo sobrescrita (`override`) nas subclasses.
+Utility base class for object-oriented scopes in TypeScript. Provides read-only `$el` and `$refs`, plus a default `protected` `$emit` method that subclasses can override (`override`).
 
 ```typescript
 export class Scope {
@@ -297,21 +297,21 @@ export class Scope {
 
 ### `watch<T>(source, callback, options?)`
 
-Observa alterações reativas e executa uma função de callback quando o valor mudar.
+Observes reactive changes and invokes a callback whenever the watched value changes.
 
-- **`source`**: Objeto reativo completo ou função getter que retorna o valor a ser observado (ex: `() => state.count`).
+- **`source`**: A reactive object (deeply traversed) or a getter function returning the value to observe (e.g., `() => state.count`).
 - **`callback`**: `(newValue: T, oldValue: T | undefined) => void`.
-- **`options`**: `{ immediate?: boolean }` para acionar a callback imediatamente na primeira execução.
-- **Retorno**: Função de cancelamento `stop()` que encerra a observação e limpa dependências.
+- **`options`**: `{ immediate?: boolean }` to fire the callback immediately upon registration.
+- **Returns**: A `stop()` function that stops watching and cleans up dependencies.
 
-## Desenvolvimento
+## Development
 
 ```bash
-npm install      # instala apenas dependências de desenvolvimento
-npm run dev      # demo manual em index.html
-npm test         # suíte Vitest + jsdom (uma execução)
-npm run test:watch
-npm run build    # type-check + build ESM/UMD + metadados de publish
+npm install        # installs devDependencies only
+npm run dev        # manual demo in index.html
+npm test           # Vitest + jsdom suite (single run)
+npm run test:watch # Vitest in watch mode
+npm run build      # type-check + ESM/UMD build + publish metadata
 ```
 
-A suíte cobre reatividade, diretivas, bindings, listas, eventos, refs e `ui-cloak`. Testes de browser real (FOUC, foco e distribuição UMD) ficam para uma fase posterior com Playwright.
+The test suite covers reactivity, directives, two-way bindings, list reconciliation, events/modifiers, `$refs`, and `ui-cloak`. Real-browser tests (FOUC, focus management, and UMD distribution) are planned for a later phase with Playwright.

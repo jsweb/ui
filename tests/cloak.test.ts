@@ -3,7 +3,7 @@ import { reactive } from '../src/index'
 import { mount } from './helpers/mount'
 
 describe('ui-cloak', () => {
-  it('oculta a raiz e remove o marcador após parsear a subárvore', () => {
+  it('hides the root element and removes the marker after parsing its subtree', () => {
     const state = reactive({ msg: 'hello' })
     const { host } = mount(
       `<div id="root" ui-cloak>
@@ -18,7 +18,7 @@ describe('ui-cloak', () => {
     expect(host.querySelector('#text')?.textContent).toBe('hello')
   })
 
-  it('remove o marcador em elementos aninhados', () => {
+  it('removes the marker on nested elements', () => {
     const { host } = mount(
       `<div id="outer" ui-cloak>
         <section id="inner" ui-cloak>
@@ -32,7 +32,7 @@ describe('ui-cloak', () => {
     expect(host.querySelector('#text')?.textContent).toBe('ok')
   })
 
-  it('trata o marcador como presença, mesmo com valor', () => {
+  it('treats the marker as presence-based even when given a value', () => {
     const { host } = mount(
       `<div id="empty" ui-cloak=""></div>
        <div id="valued" ui-cloak="true"></div>`,
@@ -42,10 +42,10 @@ describe('ui-cloak', () => {
     expect(host.querySelector('#valued')?.hasAttribute('ui-cloak')).toBe(false)
   })
 
-  it('mantém o marcador quando :scope avalia falsy', () => {
+  it('keeps the marker when :scope evaluates falsy', () => {
     const { host } = mount(
       `<div id="scope" ui-cloak :scope="false">
-        <span id="text" :text="'não parseado'"></span>
+        <span id="text" :text="'not parsed'"></span>
       </div>`,
     )
     const scope = host.querySelector<HTMLElement>('#scope')!
@@ -55,12 +55,12 @@ describe('ui-cloak', () => {
     expect(host.querySelector('#text')?.textContent).toBe('')
   })
 
-  it('funciona com :if ao montar e desmontar o elemento', () => {
+  it('works with :if when mounting and unmounting the element', () => {
     const state = reactive({ show: false })
     const { host } = mount(
       `<div>
         <p id="target" ui-cloak :if="show">
-          <span id="text" :text="'visível'"></span>
+          <span id="text" :text="'visible'"></span>
         </p>
       </div>`,
       state,
@@ -72,13 +72,13 @@ describe('ui-cloak', () => {
 
     const target = host.querySelector<HTMLElement>('#target')!
     expect(target.hasAttribute('ui-cloak')).toBe(false)
-    expect(host.querySelector('#text')?.textContent).toBe('visível')
+    expect(host.querySelector('#text')?.textContent).toBe('visible')
 
     state.show = false
     expect(host.querySelector('#target')).toBeNull()
   })
 
-  it('funciona com :for, incluindo itens criados depois', () => {
+  it('works with :for, including items appended later', () => {
     const state = reactive({
       items: [
         { id: 1, name: 'a' },

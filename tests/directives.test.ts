@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { reactive } from '../src/index'
 import { mount } from './helpers/mount'
 
-describe('diretivas básicas', () => {
-  it('resolve escopo local com herança e sombreamento do contexto pai', () => {
+describe('core directives', () => {
+  it('resolves local scope with inheritance and shadowing from parent context', () => {
     const state = reactive({ outer: 'parent', value: 'context' })
     const { host } = mount(
       `<div :scope="{ outer: 'child', local: 'local' }">
@@ -15,7 +15,7 @@ describe('diretivas básicas', () => {
     expect(host.querySelector('#text')?.textContent).toBe('child:local:context')
   })
 
-  it('permite que o escopo filho atribua propriedades do contexto pai', () => {
+  it('allows a child scope to assign properties on the parent context', () => {
     const state = reactive({ value: 'parent' })
     const { host } = mount(
       `<div :scope="{ local: 'child' }">
@@ -31,7 +31,7 @@ describe('diretivas básicas', () => {
     expect(host.querySelector('#outside')?.textContent).toBe('changed')
   })
 
-  it('sincroniza textContent e trata null/undefined como vazio', () => {
+  it('syncs textContent and renders null/undefined as empty string', () => {
     const state = reactive<{ value: unknown }>({ value: 'hello' })
     const { host } = mount(
       `<span id="short" :text="value"></span>
@@ -52,7 +52,7 @@ describe('diretivas básicas', () => {
     expect(host.querySelector('#short')?.textContent).toBe('0')
   })
 
-  it('monta e desmonta elementos com :if', () => {
+  it('mounts and unmounts elements with :if', () => {
     const state = reactive({ show: false })
     const { host } = mount(
       `<div><p id="target" :if="show" :text="show ? 'visible' : 'hidden'"></p></div>`,
@@ -70,7 +70,7 @@ describe('diretivas básicas', () => {
     expect(host.querySelector('#target')).toBeNull()
   })
 
-  it('aplica classes por objeto, array e string preservando classes estáticas', () => {
+  it('applies classes via object, array, and string while preserving static classes', () => {
     const state = reactive({
       active: false,
       kind: 'primary',
@@ -106,7 +106,7 @@ describe('diretivas básicas', () => {
     expect(string.classList.contains('label')).toBe(true)
   })
 
-  it('aplica estilos inline e remove chaves antigas', () => {
+  it('applies inline styles and removes stale keys', () => {
     const state = reactive<{ styles: Record<string, string> }>({
       styles: { backgroundColor: 'red', width: '10px' },
     })
@@ -122,14 +122,14 @@ describe('diretivas básicas', () => {
     expect(box.style.width).toBe('')
   })
 
-  it('faz bind de atributos nativos com valores booleanos e nulos', () => {
+  it('binds native attributes with boolean and null values', () => {
     const state = reactive<{
       disabled: boolean
       href: string | null
       active: boolean
     }>({
       disabled: false,
-      href: '/inicio',
+      href: '/home',
       active: true,
     })
     const { host } = mount(
@@ -139,7 +139,7 @@ describe('diretivas básicas', () => {
     const button = host.querySelector<HTMLButtonElement>('#button')!
 
     expect(button.hasAttribute('disabled')).toBe(false)
-    expect(button.getAttribute('href')).toBe('/inicio')
+    expect(button.getAttribute('href')).toBe('/home')
     expect(button.getAttribute('data-active')).toBe('')
 
     state.disabled = true
@@ -151,7 +151,7 @@ describe('diretivas básicas', () => {
     expect(button.getAttribute('data-active')).toBeNull()
   })
 
-  it('remove os atributos de diretiva depois do parsing', () => {
+  it('removes directive attributes after parsing', () => {
     const { host } = mount(
       `<div id="scope" :scope="{ msg: 'hello' }">
         <span id="text" ui:text="msg"></span>

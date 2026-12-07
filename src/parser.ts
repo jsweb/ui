@@ -4,9 +4,9 @@ import { evaluate, evaluateEvent } from './evaluator'
 export type Context = Record<string, any>
 
 /**
- * Marcador estático usado apenas para ocultar o elemento via CSS até que a
- * subárvore seja parseada. Diferente das demais diretivas, usa hífen em vez de
- * dois-pontos e não possui shorthand nem expressão.
+ * Static marker used to hide an element via CSS until its subtree has been
+ * parsed. Unlike expression directives, it uses a hyphen instead of a colon
+ * and has neither a shorthand nor an expression value.
  */
 const CLOAK_ATTRIBUTE = 'ui-cloak'
 
@@ -79,8 +79,8 @@ export function parseNode(node: Node, context: Context) {
   const children = Array.from(el.childNodes)
   for (const child of children) parseNode(child, scope)
 
-  // Remove o marcador somente depois de parsear toda a subárvore, evitando
-  // que o elemento seja exibido antes de suas diretivas serem aplicadas.
+  // Remove the cloak marker only after parsing the entire subtree so the
+  // element is never revealed before its directives are applied.
   if (isCloaked) {
     el.removeAttribute(CLOAK_ATTRIBUTE)
   }
@@ -204,9 +204,9 @@ function processFor(el: HTMLElement, expr: string, context: Context) {
 
     const newNodes: RenderedNode[] = []
 
-    // Uma chave pode aparecer em mais de um nó após estados intermediários de
-    // mutações de array. Filas preservam todos os nós e evitam que um deles
-    // seja sobrescrito no Map e fique órfão no DOM.
+    // A key may appear on more than one node during transient array mutation
+    // states. Queues preserve every node so none gets overwritten in the Map
+    // and left orphaned in the DOM.
     const oldNodesByKey = new Map<any, RenderedNode[]>()
     renderedNodes.forEach((node) => {
       const nodes = oldNodesByKey.get(node.key)

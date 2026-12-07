@@ -34,8 +34,8 @@ function setup(items: Item[]) {
   return { ...result, state, rows, names, indexes, keys }
 }
 
-describe('listas (:for)', () => {
-  it('renderiza a lista inicial com $index e $key', () => {
+describe('lists (:for)', () => {
+  it('renders the initial list with $index and $key', () => {
     const { names, indexes, keys } = setup([a, b])
 
     expect(names()).toEqual(['a', 'b'])
@@ -43,7 +43,7 @@ describe('listas (:for)', () => {
     expect(keys()).toEqual(['1', '2'])
   })
 
-  it('aceita as sintaxes "of" e "in"', () => {
+  it('accepts both "of" and "in" syntax', () => {
     const ofState = reactive({ items: [a, b] })
     const ofResult = mount(
       `<ul><li class="row" :for="item of items" :text="item.name"></li></ul>`,
@@ -67,7 +67,7 @@ describe('listas (:for)', () => {
     ).toEqual(['c'])
   })
 
-  it('atualiza apenas o item alterado', () => {
+  it('updates only the modified item', () => {
     const { state, names } = setup([a, b])
 
     state.items[1].name = 'B'
@@ -75,7 +75,7 @@ describe('listas (:for)', () => {
     expect(names()).toEqual(['a', 'B'])
   })
 
-  it('reaproveita os nós ao reordenar pelo :key', () => {
+  it('reuses DOM nodes when reordering by :key', () => {
     const { state, rows, names, indexes, keys } = setup([a, b, c])
     const first = rows()[0]
     const third = rows()[2]
@@ -89,7 +89,7 @@ describe('listas (:for)', () => {
     expect(rows()[2]).toBe(first)
   })
 
-  it('adiciona e remove itens com push e pop', () => {
+  it('adds and removes items with push and pop', () => {
     const { state, names, keys } = setup([a, b])
 
     state.items.push({ id: 4, name: 'd' })
@@ -115,7 +115,7 @@ describe('listas (:for)', () => {
       ['a', 'b', 'c'],
     ],
     [
-      'sort(por id)',
+      'sort(by id)',
       [c, a, b],
       (items: Item[]) => items.sort((left, right) => left.id - right.id),
       ['a', 'b', 'c'],
@@ -126,7 +126,7 @@ describe('listas (:for)', () => {
       (items: Item[]) => items.reverse(),
       ['c', 'b', 'a'],
     ],
-  ])('reconcilia mutadores de array: %s', (_label, input, mutate, expected) => {
+  ])('reconciles array mutators: %s', (_label, input, mutate, expected) => {
     const { state, names } = setup(input.map((item) => ({ ...item })))
 
     mutate(state.items)
@@ -135,7 +135,7 @@ describe('listas (:for)', () => {
     expect(names()).toHaveLength(expected.length)
   })
 
-  it('reconcilia fill e copyWithin sem deixar nós órfãos', () => {
+  it('reconciles fill and copyWithin without leaving orphan nodes', () => {
     const fill = setup([a, b, c].map((item) => ({ ...item })))
     fill.state.items.fill({ id: 9, name: 'x' }, 1)
 
@@ -151,7 +151,7 @@ describe('listas (:for)', () => {
     expect(copy.names()).toHaveLength(4)
   })
 
-  it('tolera chaves duplicadas transitórias e remove nós órfãos', () => {
+  it('tolerates transient duplicate keys and removes orphan nodes', () => {
     const { state, names } = setup([
       { id: 1, name: 'a' },
       { id: 2, name: 'b' },
@@ -164,7 +164,7 @@ describe('listas (:for)', () => {
     expect(names()).toEqual(['a', 'b'])
   })
 
-  it('encerra os efeitos dos itens removidos', () => {
+  it('stops effects for removed items', () => {
     const { state, rows, names } = setup([
       { id: 1, name: 'a' },
       { id: 2, name: 'b' },
@@ -175,12 +175,12 @@ describe('listas (:for)', () => {
     state.items.splice(1, 1)
     expect(names()).toEqual(['a'])
 
-    removed.name = 'alterado'
+    removed.name = 'changed'
 
     expect(removedRow.querySelector('.name')?.textContent).toBe('b')
   })
 
-  it('limpa a lista quando o valor não é um array', () => {
+  it('clears the list when the value is not an array', () => {
     const { state, names } = setup([a, b])
 
     ;(state as Record<string, any>).items = null

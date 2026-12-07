@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { reactive } from '../src/index'
 import { mount } from './helpers/mount'
 
-describe('referências ($refs)', () => {
-  it('registra um ref simples e remove o atributo da diretiva', () => {
+describe('references ($refs)', () => {
+  it('registers a single ref and removes the directive attribute', () => {
     const state = reactive({})
     const { host, dispose } = mount(
       `<input id="name" :ref="'name'" />
@@ -21,7 +21,7 @@ describe('referências ($refs)', () => {
     expect(state.$refs.has('long')).toBe(false)
   })
 
-  it('agrupa refs de listas em um Map por chave', () => {
+  it('groups list refs into a Map indexed by key', () => {
     const state = reactive({
       items: [
         { id: 1, name: 'a' },
@@ -50,7 +50,7 @@ describe('referências ($refs)', () => {
     expect(group.get(2)).toBe(host.querySelector('.field'))
   })
 
-  it('limpa refs de listas quando todos os itens são removidos', () => {
+  it('cleans up list refs when all items are removed', () => {
     const state = reactive({ items: [{ id: 1 }, { id: 2 }] })
     const { dispose } = mount(
       `<div :for="item of items" :key="item.id" :ref="'row'"></div>`,

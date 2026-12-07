@@ -42,7 +42,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepublishOnly": "node -e \"console.error('❌ Erro: Nao publique pela raiz! Use: npm run dist'); process.exit(1)\"",
+    "prepublishOnly": "node -e \"console.error('❌ Error: Do not publish from the root directory! Use: npm run dist'); process.exit(1)\"",
     "dist": "npm run build && npm publish ./dist",
     "push": "git push && git push --tags && npm run dist",
     "index:repomix": "repomix --style markdown",

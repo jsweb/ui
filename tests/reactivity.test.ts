@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { effect, reactive, Scope, watch } from '../src/reactivity'
 
-describe('reatividade', () => {
-  it('cria proxy profundo e reage a propriedades aninhadas', () => {
+describe('reactivity', () => {
+  it('creates a deep proxy and reacts to nested property changes', () => {
     const state = reactive({ user: { name: 'Ada' } })
     const seen: string[] = []
     const stop = watch(
@@ -16,7 +16,7 @@ describe('reatividade', () => {
     stop()
   })
 
-  it('suporta propriedades computadas via getters nativos', () => {
+  it('supports computed properties via native getters', () => {
     const state = reactive({
       count: 1,
       get double() {
@@ -35,7 +35,7 @@ describe('reatividade', () => {
     stop()
   })
 
-  it('observa profundamente quando recebe o objeto reativo diretamente', () => {
+  it('deeply observes when given a reactive object directly', () => {
     const state = reactive({ nested: { value: 1 } })
     const seen: number[] = []
     const stop = watch(state, (value) => seen.push(value.nested.value))
@@ -46,7 +46,7 @@ describe('reatividade', () => {
     stop()
   })
 
-  it('suporta immediate e retorna uma função de cancelamento', () => {
+  it('supports immediate execution and returns a stop function', () => {
     const state = reactive({ count: 0 })
     const calls: Array<[number, number | undefined]> = []
     const stop = watch(
@@ -67,7 +67,7 @@ describe('reatividade', () => {
     ])
   })
 
-  it('stop encerra um efeito e limpa suas dependências', () => {
+  it('stops an effect and cleans up its dependencies', () => {
     const state = reactive({ count: 0 })
     let calls = 0
     const runner = effect(() => {
@@ -83,7 +83,7 @@ describe('reatividade', () => {
     expect(calls).toBe(2)
   })
 
-  it('agrupa mutações de array e notifica apenas o estado final', () => {
+  it('batches array mutations and notifies only the final state', () => {
     const state = reactive({ items: [1, 2, 3] })
     const snapshots: number[][] = []
     const stop = watch(
@@ -101,7 +101,7 @@ describe('reatividade', () => {
     stop()
   })
 
-  it('preserva o rastreamento do efeito externo após efeitos aninhados', () => {
+  it('preserves outer effect tracking after nested effects run', () => {
     const state = reactive({ first: 0, second: 0, inner: 0 })
     let outerRuns = 0
     let innerStop: { stop: () => void } | undefined
@@ -125,7 +125,7 @@ describe('reatividade', () => {
     innerStop?.stop()
   })
 
-  it('ignora e retorna os mesmos valores para tipos não reativos', () => {
+  it('bypasses and returns the original reference for non-reactive built-in types', () => {
     const map = new Map()
     const set = new Set()
     const date = new Date()
@@ -137,7 +137,7 @@ describe('reatividade', () => {
     expect(reactive(node)).toBe(node)
   })
 
-  it('reaproveita o proxy do mesmo alvo', () => {
+  it('reuses the same proxy for the same target', () => {
     const raw = { value: 1 }
     const proxy = reactive(raw)
 
@@ -145,7 +145,7 @@ describe('reatividade', () => {
     expect((proxy as any)._isReactive).toBe(true)
   })
 
-  it('não dispara quando o valor não muda e dispara para novas chaves', () => {
+  it('does not trigger when a value is unchanged and triggers for new keys', () => {
     const state = reactive<{ count: number; next?: string }>({ count: 0 })
     let countCalls = 0
     let nextCalls = 0
@@ -169,7 +169,7 @@ describe('reatividade', () => {
     stopNext()
   })
 
-  it('suporta classes que estendem Scope', () => {
+  it('supports classes extending Scope', () => {
     class Counter extends Scope {
       count = 0
 

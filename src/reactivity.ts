@@ -7,11 +7,11 @@ const proxyMap = new WeakMap<object, any>()
 const effectMap = new WeakMap<symbol, ReactiveEffect>()
 
 /**
- * Mutações de array executam vários `set` internos (ex.: `splice` desloca
- * índices e depois ajusta `length`). Sem agrupamento, os efeitos rodam em
- * estados intermediários, nos quais chaves podem aparecer duplicadas.
- * Durante um método mutador, os disparos são coletados e executados uma única
- * vez ao final, já com o array em seu estado final.
+ * Array mutators perform multiple internal `set` operations (e.g., `splice`
+ * shifts indices and then updates `length`). Without batching, effects would
+ * run on intermediate states where keys may temporarily be duplicated.
+ * During a mutator call, triggers are collected and flushed once at the end,
+ * after the array has reached its final state.
  */
 let batchDepth = 0
 const pendingTriggers = new Map<object, Set<string | symbol>>()
@@ -56,9 +56,9 @@ function flushTriggers() {
   const pending = Array.from(pendingTriggers)
   pendingTriggers.clear()
 
-  // Um mesmo efeito pode depender de várias chaves alteradas pela mutação.
-  // Coletar em um Set garante uma única execução por efeito, já com o estado
-  // final do array.
+  // A single effect may depend on multiple keys modified by the mutation.
+  // Collecting effects in a Set ensures each effect runs only once against the
+  // final state of the array.
   const effects = new Set<ReactiveEffect>()
 
   for (const [target, keys] of pending) {
@@ -84,10 +84,9 @@ export class ReactiveEffect {
 
     this.cleanup()
 
-    // Efeitos podem ser aninhados (ex.: um `:for` que parseia filhos com
-    // bindings próprios). Restaurar o efeito anterior ao final é essencial
-    // para que o efeito externo continue rastreando as dependências lidas
-    // depois da execução do efeito interno.
+    // Effects can be nested (e.g., a `:for` loop parsing children with their own
+    // bindings). Restoring the previous effect on exit is essential so the
+    // outer effect continues tracking dependencies read after the inner effect.
     const previousEffect = activeEffect
     const currentEffect = Symbol()
     activeEffect = currentEffect
@@ -171,26 +170,26 @@ export function trigger(target: object, key: string | symbol) {
 }
 
 export interface ScopeContext {
-  /** Elemento DOM raiz associado ao escopo (somente leitura) */
+  /** Root DOM element attached to the scope (read-only) */
   readonly $el: HTMLElement
-  /** Map nativo indexando elementos referenciados via ui:ref / :ref (somente leitura) */
+  /** Native Map indexing elements referenced via ui:ref / :ref (read-only) */
   readonly $refs: Map<string, any>
-  /** Despacha CustomEvents nativos (bubbles: true, composed: true) */
+  /** Dispatches native CustomEvents (bubbles: true, composed: true) */
   $emit: (event: string, detail?: any) => void
-  /** Índice numérico da iteração atual em loops ui:for / :for */
+  /** Numeric index of the current iteration in ui:for / :for loops */
   $index?: number
-  /** Chave de identificação da iteração em loops ui:for / :for */
+  /** Unique key of the current iteration in ui:for / :for loops */
   $key?: any
 }
 
 export class Scope {
-  /** Elemento DOM raiz ao qual o escopo foi acoplado (somente leitura) */
+  /** Root DOM element attached to the scope (read-only) */
   declare readonly $el: HTMLElement
 
-  /** Map nativo indexando elementos referenciados via ui:ref / :ref (somente leitura) */
+  /** Native Map indexing elements referenced via ui:ref / :ref (read-only) */
   protected readonly $refs: Map<string, any> = new Map<string, any>()
 
-  /** Despacha CustomEvents nativos (bubbles: true, composed: true) */
+  /** Dispatches native CustomEvents (bubbles: true, composed: true) */
   protected $emit(event: string, detail?: any): void {
     const target = this.$el || (typeof window !== 'undefined' ? window : null)
     target?.dispatchEvent(
@@ -249,7 +248,7 @@ export function reactive<T extends object>(target: T): any {
       }
 
       const res = Reflect.get(obj, key, receiver)
-      // deep reactivity
+      // Deep reactivity
       return typeof res === 'object' && res !== null ? reactive(res) : res
     },
     set(obj, key, value, receiver) {

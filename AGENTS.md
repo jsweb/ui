@@ -1,187 +1,187 @@
 # AGENTS.md — @jsweb/ui
 
-Guia para agentes de IA que trabalham neste repositório. Leia antes de alterar código, documentação ou configuração de build.
+Guide for AI agents working in this repository. Read this before modifying code, documentation, or build configuration.
 
-## 1. Visão geral
+## 1. Overview
 
-`@jsweb/ui` é um micro-framework frontend em TypeScript, **sem Virtual DOM** e **sem dependências de runtime**. Combina reatividade de grão fino baseada em `Proxy` (inspirada na Composition API do Vue 3) com diretivas declarativas em atributos HTML (inspiradas no Alpine.js). As atualizações são aplicadas diretamente nos nós reais do DOM.
+`@jsweb/ui` is a frontend micro-framework written in TypeScript with **no Virtual DOM** and **zero runtime dependencies**. It combines fine-grained `Proxy`-based reactivity (inspired by Vue 3's Composition API) with declarative HTML attribute directives (inspired by Alpine.js). Updates are applied directly to real DOM nodes.
 
-- **Público-alvo:** aplicações leves, widgets e progressive enhancement, com ou sem build step.
-- **Distribuição dupla:** ESM (`dist/index.es.js`) para bundlers e UMD (`dist/index.umd.js`) para `<script src>`.
-- **Global no navegador:** `window.jsweb.ui` expõe `createScope`, `reactive`, `watch` e `Scope`.
-- **Versão:** consulte `package.json` e `CHANGELOG.md` (não fixe números de versão em código/docs sem atualizar ambos).
+- **Target audience:** lightweight applications, widgets, and progressive enhancement, with or without a build step.
+- **Dual distribution:** ESM (`dist/index.es.js`) for bundlers and UMD (`dist/index.umd.js`) for `<script src>`.
+- **Browser global:** `window.jsweb.ui` exposes `createScope`, `reactive`, `watch`, and `Scope`.
+- **Version:** check `package.json` and `CHANGELOG.md` (do not hardcode version numbers in code or docs without updating both).
 
-## 2. Comandos
+## 2. Commands
 
-| Comando                | O que faz                                                                                        |
-| :--------------------- | :----------------------------------------------------------------------------------------------- |
-| `npm install`          | Instala dependências apenas de desenvolvimento.                                                  |
-| `npm run dev`          | Sobe o Vite com o demo `index.html` (teste manual principal do framework).                       |
-| `npm run build`        | Executa `tsc` (type-check com `noEmit`), `vite build` e `publish.js` (gera `dist/` + metadados). |
-| `npm run preview`      | Serve o build de produção.                                                                       |
-| `npm run format`       | Aplica Prettier em todo o repositório.                                                           |
-| `npm run format:check` | Verifica a formatação sem alterar arquivos (útil para CI).                                       |
-| `npm test`             | Executa a suíte automatizada uma vez (`vitest run`, ambiente jsdom).                             |
-| `npm run test:watch`   | Executa a suíte em modo watch durante o desenvolvimento.                                         |
-| `npm run index`        | Gera os índices de contexto: `repomix` (`repomix-output.md`) e `codegraph` (`.codegraph/`).      |
-| `npm run dist`         | `npm run build && npm publish ./dist` — somente mantenedores.                                    |
-| `npm run push`         | Push de commits/tags + publicação — somente mantenedores.                                        |
+| Command                | Purpose                                                                                     |
+| :--------------------- | :------------------------------------------------------------------------------------------ |
+| `npm install`          | Installs `devDependencies` only.                                                            |
+| `npm run dev`          | Starts Vite with the `index.html` demo (main manual test harness for the framework).        |
+| `npm run build`        | Runs `tsc` (type-check with `noEmit`), `vite build`, and `publish.js` (`dist/` + metadata). |
+| `npm run preview`      | Serves the production build.                                                                |
+| `npm run format`       | Applies Prettier across the repository.                                                     |
+| `npm run format:check` | Checks formatting without modifying files (useful for CI).                                  |
+| `npm test`             | Runs the automated test suite once (`vitest run`, jsdom environment).                       |
+| `npm run test:watch`   | Runs the test suite in watch mode during development.                                       |
+| `npm run index`        | Generates context indices: `repomix` (`repomix-output.md`) and `codegraph` (`.codegraph/`). |
+| `npm run dist`         | `npm run build && npm publish ./dist` — maintainers only.                                   |
+| `npm run push`         | Pushes commits/tags + publishes — maintainers only.                                         |
 
-Regras de build/publicação:
+Build and publishing rules:
 
-- **Nunca** rode `npm publish` na raiz. O script `prepublishOnly` aborta, mas a publicação correta é `npm run dist`, que publica apenas `dist/`.
-- `publish.js` remove `scripts` e `devDependencies`, reescreve os caminhos de entrada e copia `LICENSE`, `README.md`, `CHANGELOG.md` e `skills/jsweb-ui/SKILL.md` para `dist/`.
-- `dist/`, `node_modules/`, `repomix-output.md` e `.codegraph/` são artefatos gerados. Não edite `dist/` nem trate `repomix-output.md` como fonte de verdade; a fonte é `src/`.
+- **Never** run `npm publish` from the repository root. The `prepublishOnly` script aborts it; the proper publish command is `npm run dist`, which publishes only `dist/`.
+- `publish.js` strips `scripts` and `devDependencies`, rewrites entry paths, and copies `LICENSE`, `README.md`, `CHANGELOG.md`, and `skills/jsweb-ui/SKILL.md` into `dist/`.
+- `dist/`, `node_modules/`, `repomix-output.md`, and `.codegraph/` are generated artifacts. Do not edit `dist/` directly or treat `repomix-output.md` as the source of truth; the source of truth is `src/`.
 
-## 3. Mapa do repositório
+## 3. Repository Map
 
-| Caminho                                        | Responsabilidade                                                                                                                 |
-| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `src/reactivity.ts`                            | Motor reativo: `ReactiveEffect`, `effect`, `track`, `trigger`, `reactive`, `traverse`, `watch`, classe `Scope` e `ScopeContext`. |
-| `src/parser.ts`                                | Montagem e template engine: `createScope`, `createContext`, `parseNode`, diretivas, reconciliação de listas e cleanup.           |
-| `src/evaluator.ts`                             | Avaliação de expressões e eventos com `new Function` + `with(this)`.                                                             |
-| `src/index.ts`                                 | Única superfície pública de exports; também registra `window.jsweb.ui`.                                                          |
-| `index.html`                                   | Demo/manual de fumaça: usa `src/index.ts` via Vite e exercita todas as diretivas.                                                |
-| `vite.config.ts`                               | Build de biblioteca (ES + UMD), sourcemap, Terser e geração de `.d.ts` (`vite-plugin-dts`).                                      |
-| `vitest.config.ts`                             | Configuração da suíte: ambiente `jsdom`, `tests/setup.ts` e padrão `tests/**/*.test.ts`.                                         |
-| `tests/`                                       | Suíte de regressão (Vitest): reatividade, diretivas, bindings, listas, eventos, refs e `ui-cloak`.                               |
-| `tests/helpers/mount.ts`                       | Helper de montagem com `createScope` e cleanup automático via `cleanupTree` entre testes.                                        |
-| `tsconfig.json`                                | TypeScript estrito (`strict`, `noUnusedLocals`, `noUnusedParameters`), `noEmit`, target/module `ESNext`.                         |
-| `publish.js`                                   | Empacotamento mínimo para publicação em `dist/`.                                                                                 |
-| `README.md`                                    | Documentação pública (português): instalação, diretivas, exemplos e API.                                                         |
-| `PROJECT.md`                                   | Especificação técnica/arquitetura (português).                                                                                   |
-| `CHANGELOG.md`                                 | Histórico no padrão Keep a Changelog (português), com seção `[Unreleased]`.                                                      |
-| `skills/jsweb-ui/SKILL.md`                     | Skill para agentes de IA (inglês), publicada no pacote e instalável via `npx skills add jsweb/ui`.                               |
-| `.agents/skills/update-documentation/SKILL.md` | Workflow interno de auditoria e sincronização da documentação.                                                                   |
+| Path                                           | Responsibility                                                                                                               |
+| :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `src/reactivity.ts`                            | Reactivity engine: `ReactiveEffect`, `effect`, `track`, `trigger`, `reactive`, `traverse`, `watch`, `Scope`, `ScopeContext`. |
+| `src/parser.ts`                                | Mounting & template engine: `createScope`, `createContext`, `parseNode`, directives, list reconciliation, cleanup.           |
+| `src/evaluator.ts`                             | Expression and event evaluation using `new Function` + `with(this)`.                                                         |
+| `src/index.ts`                                 | Single public export surface; also registers `window.jsweb.ui`.                                                              |
+| `index.html`                                   | Manual smoke-test demo: loads `src/index.ts` via Vite and exercises all directives.                                          |
+| `vite.config.ts`                               | Library build (ES + UMD), sourcemaps, Terser minification, and `.d.ts` generation (`vite-plugin-dts`).                       |
+| `vitest.config.ts`                             | Test runner config: `jsdom` environment, `tests/setup.ts`, and `tests/**/*.test.ts` glob.                                    |
+| `tests/`                                       | Regression test suite (Vitest): reactivity, directives, bindings, lists, events, refs, and `ui-cloak`.                       |
+| `tests/helpers/mount.ts`                       | Mounting helper using `createScope` with automatic `cleanupTree` teardown between tests.                                     |
+| `tsconfig.json`                                | Strict TypeScript (`strict`, `noUnusedLocals`, `noUnusedParameters`), `noEmit`, `ESNext` target/module.                      |
+| `publish.js`                                   | Minimal package preparation for publishing `dist/`.                                                                          |
+| `README.md`                                    | Public documentation (American English): installation, directives, examples, and API.                                        |
+| `PROJECT.md`                                   | Technical specification and architecture (American English).                                                                 |
+| `CHANGELOG.md`                                 | Keep a Changelog history (American English), including `[Unreleased]`.                                                       |
+| `skills/jsweb-ui/SKILL.md`                     | AI coding agent skill (American English), published with the package and installable via `npx skills add jsweb/ui`.          |
+| `.agents/skills/update-documentation/SKILL.md` | Internal documentation audit and synchronization workflow.                                                                   |
 
-## 4. Arquitetura essencial
+## 4. Core Architecture
 
-### 4.1 Reatividade (`src/reactivity.ts`)
+### 4.1 Reactivity (`src/reactivity.ts`)
 
-- `ReactiveEffect` guarda `fn`, `active` e o conjunto `deps`. `run()` limpa dependências antigas, empilha um novo `activeEffect`, executa a função e **restaura o efeito anterior** (necessário para efeitos aninhados). `stop()` limpa e desativa.
-- O rastreamento usa `activeEffect` (global de módulo), `targetMap` (`WeakMap<object, Map<key, Set<ReactiveEffect>>>`), `effectMap` e `proxyMap` (cache de proxies).
-- `reactive()` faz proxy profundo de objetos/arrays, guarda o cache por alvo e ignora `Map`, `Set`, `WeakMap`, `WeakSet`, `Date`, `RegExp` e nós do DOM. A flag interna `_isReactive` evita re-embrulhar.
-- `set` dispara apenas quando a chave é nova ou o valor realmente muda; em arrays, alterações de índice também disparam `length`.
-- Mutadores de array (`push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`) são interceptados e executam com `batchDepth > 0`: os disparos são coletados em `pendingTriggers` e cada efeito afetado roda **uma vez** no estado final. Não substitua esses métodos por chamadas diretas a `Array.prototype` sem manter o agrupamento.
-- Propriedades computadas são **getters nativos** (`get total() { ... }`). Não existe `computed()`.
-- `watch(source, cb, { immediate })` aceita getter ou objeto (observação profunda via `traverse`) e retorna `stop`.
-- `Scope` fornece `$el`, `$refs` e `$emit` (`protected`, sobrescrevível); `$el` é `declare` e atribuído em tempo de montagem — não o inicialize no construtor.
+- `ReactiveEffect` stores `fn`, `active`, and its `deps` set. `run()` clears stale dependencies, pushes a new `activeEffect`, executes the function, and **restores the previous effect** (required for nested effects). `stop()` cleans up and deactivates the effect.
+- Dependency tracking uses `activeEffect` (module global), `targetMap` (`WeakMap<object, Map<key, Set<ReactiveEffect>>>`), `effectMap`, and `proxyMap` (proxy cache).
+- `reactive()` lazily deep-proxies objects and arrays, caches one proxy per raw target, and bypasses `Map`, `Set`, `WeakMap`, `WeakSet`, `Date`, `RegExp`, and DOM `Node` instances. The internal `_isReactive` flag prevents double-wrapping.
+- `set` triggers only when a key is newly added or its value actually changes; on arrays, adding an index also triggers `length`.
+- Array mutators (`push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`) are intercepted and executed with `batchDepth > 0`: triggers are queued in `pendingTriggers` and each affected effect runs **once** against the final state. Do not replace these with direct `Array.prototype` calls without preserving batching.
+- Computed properties are **native getters** (`get total() { ... }`). There is no `computed()` helper.
+- `watch(source, cb, { immediate })` accepts a getter or reactive object (deeply traversed via `traverse`) and returns `stop`.
+- `Scope` provides `$el`, `$refs`, and `$emit` (`protected`, overridable); `$el` uses `declare` and is assigned at mount time—do not initialize it in the constructor.
 
-### 4.2 Parser e contexto (`src/parser.ts`)
+### 4.2 Parser & Context (`src/parser.ts`)
 
-- `createScope(selectorOrElement, context?)` localiza o elemento, injeta `$el`, `$emit` e `$refs` no contexto (mutando o objeto recebido) e chama `parseNode`.
-- `parseNode` processa apenas elementos, nesta ordem: `:scope` → `:for` (retorna imediatamente após processar) → `:if` → atributos → filhos.
-- `createContext(scope, parent)` cria um `Proxy` que resolve primeiro no escopo local e depois no pai, permitindo sombreamento e herança. Atribuições a propriedades existentes no pai são gravadas no pai.
-- `:scope` avalia a expressão; se o resultado for falsy, o elemento e seus filhos **não são parseados** (`processScope` retorna `undefined`).
-- Listas (`:for`): o elemento original é substituído por um comentário-âncora com UUID; cada item é clonado e parseado com um contexto próprio. Nós são reciclados por `:key` (ou índice, se ausente); itens removidos passam por `cleanupTree`, que executa os `stop()` registrados em `_effects`. A reconciliação mantém uma **fila de nós por chave** (`Map<any, RenderedNode[]>`) para não perder nós quando uma chave aparece duplicada em estados transitórios.
-- `:if`: usa comentário-âncora, insere/remove o elemento conforme a expressão. **Não** chama `cleanupTree` ao esconder; os efeitos só são encerrados quando um ancestral é limpo (ex.: remoção em lista). Handlers de evento têm guarda `el.isConnected`.
-- Toda diretiva processada remove seus atributos do DOM. Qualquer atributo desconhecido com prefixo `ui:` ou `:` é tratado como bind de atributo nativo.
-- `ui-cloak` é detectado no início de `parseNode` e removido **depois** do parsing dos filhos, para evitar exibir conteúdo não inicializado. Ele depende de CSS fornecido pela aplicação (`[ui-cloak] { display: none !important; }`) e não é tratado como bind de atributo.
-- `bindEffect(node, fn)` registra `stop` em `node._effects`; use-o sempre que criar efeitos para garantir cleanup.
+- `createScope(selectorOrElement, context?)` finds the element, injects `$el`, `$emit`, and `$refs` onto the context (mutating the provided object), and calls `parseNode`.
+- `parseNode` processes element nodes only, in this order: `:scope` → `:for` (returns immediately once processed) → `:if` → attributes → children.
+- `createContext(scope, parent)` returns a `Proxy` that resolves properties in the local scope first and then in the parent, supporting both inheritance and shadowing. Writes to properties that exist on the parent mutate the parent.
+- `:scope` evaluates its expression; if the result is falsy, the element and its children **are not parsed** (`processScope` returns `undefined`).
+- Lists (`:for`): the original element is replaced with a UUID-tagged comment anchor; each item is cloned and parsed with its own context. Nodes are recycled by `:key` (or index if omitted); removed items go through `cleanupTree`, executing every `stop()` registered in `_effects`. Reconciliation maintains a **per-key queue of nodes** (`Map<any, RenderedNode[]>`) so nodes are never lost when a key appears duplicated in transient states.
+- `:if`: uses a comment anchor to insert or remove the element based on the expression. It does **not** call `cleanupTree` when hiding; effects are stopped only when an ancestor is cleaned up (e.g., list item removal). Event handlers guard against detached nodes with `el.isConnected`.
+- Every processed directive removes its attributes from the DOM. Any unknown attribute prefixed with `ui:` or `:` is treated as a native attribute binding.
+- `ui-cloak` is detected at the start of `parseNode` and removed **after** child parsing completes, preventing uninitialized content from flashing. It depends on application-provided CSS (`[ui-cloak] { display: none !important; }`) and is not treated as an attribute binding.
+- `bindEffect(node, fn)` records `stop` in `node._effects`; always use it when creating effects to ensure proper cleanup.
 
-### 4.3 Avaliador (`src/evaluator.ts`)
+### 4.3 Evaluator (`src/evaluator.ts`)
 
-- Expressões rodam em `new Function("with(this) { return ... }")` com o contexto como `this`.
-- `evaluate` engole erros e retorna `undefined`; `evaluateEvent` loga um aviso no console.
-- Em eventos, um identificador simples (ex.: `@click="save"`) é chamado como função recebendo `$event`; expressões compostas são executadas como código.
-- O uso de `new Function` exige ambientes que permitam `unsafe-eval` (atenção a CSP).
+- Expressions run inside `new Function("with(this) { return ... }")` with the context bound as `this`.
+- `evaluate` swallows errors and returns `undefined`; `evaluateEvent` logs a warning to the console.
+- For events, a bare identifier (e.g., `@click="save"`) is invoked as a function receiving `$event`; compound expressions are executed as statements.
+- Using `new Function` requires environments that allow `unsafe-eval` (keep CSP constraints in mind).
 
-### 4.4 API pública (`src/index.ts`)
+### 4.4 Public API (`src/index.ts`)
 
-Exporta apenas `reactive`, `watch`, `createScope`, `Scope`, `ScopeContext` e `Context`. Mudanças de assinatura ou remoções são potencialmente **breaking changes**: exigem atualização de documentação, `CHANGELOG.md` e, conforme o caso, major em SemVer.
+Exports only `reactive`, `watch`, `createScope`, `Scope`, `ScopeContext`, and `Context`. Signature changes or removals are potentially **breaking changes**: they require documentation updates, `CHANGELOG.md` entries, and an appropriate SemVer major bump.
 
-### 4.5 Testes (`tests/`)
+### 4.5 Tests (`tests/`)
 
-- Stack: **Vitest + jsdom**, ambos em `devDependencies`. O runtime continua sem dependências.
-- Os testes importam `src/` diretamente (sem `dist/`), então não exigem `npm run build` antes.
-- `tests/setup.ts` garante `crypto.randomUUID` no jsdom e executa `cleanupMounts()` no `afterEach`.
-- `tests/helpers/mount.ts` monta o HTML em um host isolado, chama `createScope` e retorna `dispose()`; o `dispose` executa `cleanupTree` e remove o host. Use estado novo por teste — `createScope` muta o objeto recebido (`$el`, `$emit`, `$refs`).
-- Cobertura atual: reatividade (proxy, watch, batching de arrays, efeitos aninhados), diretivas, `:bind`, listas/`:key`, eventos/modificadores, `$refs` e `ui-cloak`.
-- `tsconfig.json` inclui apenas `src/` e `vite.config.ts`; os testes são verificados pelo Vitest, não pelo `tsc` do build.
-- Playwright não faz parte desta fase. Use-o apenas para comportamentos que dependem de browser real (FOUC do `ui-cloak`, foco, `.outside` e distribuição UMD) quando a Fase 2 for iniciada.
+- Stack: **Vitest + jsdom**, both in `devDependencies`. The runtime remains dependency-free.
+- Tests import `src/` directly (not `dist/`), so they do not require running `npm run build` beforehand.
+- `tests/setup.ts` ensures `crypto.randomUUID` is available in jsdom and runs `cleanupMounts()` in `afterEach`.
+- `tests/helpers/mount.ts` mounts HTML into an isolated host, calls `createScope`, and returns `dispose()`; `dispose` runs `cleanupTree` and removes the host. Use a fresh state object per test—`createScope` mutates the passed object (`$el`, `$emit`, `$refs`).
+- Current coverage: reactivity (proxy, watch, array batching, nested effects), directives, `:bind`, lists/`:key`, events/modifiers, `$refs`, and `ui-cloak`.
+- `tsconfig.json` includes only `src/` and `vite.config.ts`; tests are type-checked/run by Vitest, not by the build's `tsc` step.
+- Playwright is not part of Phase 1. Reserve it for behaviors that require a real browser (`ui-cloak` FOUC, focus, `.outside`, and UMD bundle checks) when Phase 2 starts.
 
-## 5. Diretivas, modificadores e helpers
+## 5. Directives, Modifiers, and Helpers
 
-Toda diretiva de expressão aceita forma longa (`ui:*`, `ui@*`) e shorthand (`:*`, `@*`). Ao criar ou alterar uma diretiva desse tipo, suporte **as duas formas**. A exceção é `ui-cloak`: marcador estático baseado na presença do atributo, sem expressão e sem shorthand (usa hífen para manter o seletor CSS `[ui-cloak]` simples).
+Every expression directive accepts both a long form (`ui:*`, `ui@*`) and a shorthand (`:*`, `@*`). When creating or updating an expression directive, support **both forms**. The intentional exception is `ui-cloak`: a static presence-based marker with no expression and no shorthand (uses a hyphen to keep the `[ui-cloak]` CSS selector simple).
 
-| Diretiva     | Atalho     | Função                                                              |
-| :----------- | :--------- | :------------------------------------------------------------------ |
-| `ui:scope`   | `:scope`   | Define estado local e o mescla ao contexto pai.                     |
-| `ui:text`    | `:text`    | Sincroniza `textContent` (null/undefined → string vazia).           |
-| `ui:bind`    | `:bind`    | Two-way binding para input, textarea, checkbox, radio e select.     |
-| `ui:if`      | `:if`      | Monta/desmonta o elemento via nó de comentário.                     |
-| `ui:for`     | `:for`     | Itera arrays com sintaxe `item in/of lista`.                        |
-| `ui:key`     | `:key`     | Chave de reconciliação de listas.                                   |
-| `ui:class`   | `:class`   | Classes por string, array ou objeto booleano.                       |
-| `ui:style`   | `:style`   | Estilos inline por objeto, com remoção de chaves antigas.           |
-| `ui:ref`     | `:ref`     | Registra o elemento em `$refs` (Map).                               |
-| `ui-cloak`   | —          | Oculta via CSS até o parsing; removido após a subárvore.            |
-| `ui:[attr]`  | `:[attr]`  | Bind de atributo nativo (falsy remove, `true` vira atributo vazio). |
-| `ui@[event]` | `@[event]` | Listener de evento com modificadores.                               |
+| Directive    | Shorthand  | Behavior                                                          |
+| :----------- | :--------- | :---------------------------------------------------------------- |
+| `ui:scope`   | `:scope`   | Defines local state and merges it with the parent context.        |
+| `ui:text`    | `:text`    | Syncs `textContent` (`null`/`undefined` → empty string).          |
+| `ui:bind`    | `:bind`    | Two-way binding for input, textarea, checkbox, radio, and select. |
+| `ui:if`      | `:if`      | Mounts/unmounts the element using a comment node anchor.          |
+| `ui:for`     | `:for`     | Iterates over arrays with `item in/of list` syntax.               |
+| `ui:key`     | `:key`     | List reconciliation key.                                          |
+| `ui:class`   | `:class`   | Class binding via string, array, or boolean object.               |
+| `ui:style`   | `:style`   | Inline style binding via object, removing cleared keys.           |
+| `ui:ref`     | `:ref`     | Registers the element in `$refs` (`Map`).                         |
+| `ui-cloak`   | —          | Hides via CSS until parsed; removed after subtree parsing.        |
+| `ui:[attr]`  | `:[attr]`  | Native attribute binding (falsy removes, `true` sets empty attr). |
+| `ui@[event]` | `@[event]` | Event listener with modifier support.                             |
 
-Modificadores de evento: `.prevent`, `.stop`, `.self`, `.outside` (listener no `document` com cleanup registrado em `_effects`).
+Event modifiers: `.prevent`, `.stop`, `.self`, `.outside` (`document` listener with cleanup registered in `_effects`).
 
-Helpers no contexto: `$refs` (`Map`; em listas com `:key`, `$refs.get(nome)` retorna um `Map` aninhado por chave), `$emit(event, detail?)` (`CustomEvent` com `bubbles` e `composed`), `$event`, `$index`, `$key`, `$el`.
+Context helpers: `$refs` (`Map`; inside keyed `:for` loops, `$refs.get(name)` returns a nested `Map` keyed by `$key`), `$emit(event, detail?)` (`CustomEvent` with `bubbles` and `composed`), `$event`, `$index`, `$key`, `$el`.
 
-## 6. Regras críticas para agentes
+## 6. Critical Rules for Agents
 
-1. **Zero dependências de runtime.** Novas libs só podem entrar como `devDependencies` e com justificativa.
-2. **Não introduza Virtual DOM, JSX ou APIs de framework externo.** O motor opera diretamente no DOM real.
-3. **Sempre use `:key` em `:for`.** Sem chave, a reconciliação cai para o índice e pode vazar estado entre itens.
-4. **Use getters nativos para computeds.** Não crie `computed()` nem cache manual.
-5. **Estado mutado fora do JavaScript deve passar por `reactive()`.** Mutar o objeto bruto não dispara efeitos.
-6. **Registre todo efeito/listener com cleanup.** Efeitos via `bindEffect`; listeners no `document`/externos devem ser removidos no `cleanupTree` e/ou protegidos por `isConnected`.
-7. **Remova os atributos de diretiva após o processamento.** CSS e queries externas não podem depender deles em runtime.
-8. **Acesse refs como `Map`:** `$refs.get('nome')` e, em listas com chave, `$refs.get('nome').get(chave)`.
-9. **Não edite artefatos gerados** (`dist/`, `.codegraph/`, `repomix-output.md`, `package-lock.json` manualmente).
-10. **Não publique pela raiz.** Use `npm run dist` apenas quando for solicitado.
-11. **Preserve a compatibilidade standalone:** nada de APIs exclusivas de Node em `src/`, e proteja acessos a `window`/`document` com guards quando executados na importação.
-12. **Valide com testes automatizados.** Rode `npm test` para a suíte Vitest/jsdom e `npm run build` para type-check + build. Use `npm run dev` + `index.html` para conferir visualmente casos que o jsdom não cobre (FOUC, foco, CSS).
+1. **Zero runtime dependencies.** New libraries may only be added to `devDependencies` with clear justification.
+2. **Do not introduce Virtual DOM, JSX, or external framework APIs.** The engine operates directly on the real DOM.
+3. **Always use `:key` with `:for`.** Without a key, reconciliation falls back to index and may leak state between items.
+4. **Use native getters for computed values.** Do not add a `computed()` helper or manual caching.
+5. **State mutated from JavaScript must be wrapped in `reactive()`.** Mutating a raw object will not trigger effects.
+6. **Register cleanup for every effect and external listener.** Use `bindEffect` for effects; `document`/external listeners must be removed in `cleanupTree` and/or guarded by `isConnected`.
+7. **Strip directive attributes after processing.** Runtime CSS and external DOM queries must not rely on them remaining in the DOM.
+8. **Access refs as a `Map`:** `$refs.get('name')` and, in keyed lists, `$refs.get('name').get(key)`.
+9. **Do not edit generated artifacts** (`dist/`, `.codegraph/`, `repomix-output.md`, or `package-lock.json` manually).
+10. **Do not publish from the root directory.** Only run `npm run dist` when explicitly requested.
+11. **Preserve standalone browser compatibility:** no Node-only APIs in `src/`, and guard any top-level `window`/`document` access during import.
+12. **Verify with automated tests.** Run `npm test` for the Vitest/jsdom suite and `npm run build` for type-checking + build. Use `npm run dev` + `index.html` to visually inspect behaviors jsdom does not cover (FOUC, focus, CSS).
 
-## 7. Convenções de código
+## 7. Code Conventions
 
-- TypeScript estrito, módulos ESM, `target`/`module` `ESNext`.
-- Prettier: sem ponto e vírgula, aspas simples, indentação de 2 espaços, largura 80 (`npm run format`).
-- Código funcional e modular; mantenha a separação `reactivity` / `parser` / `evaluator`.
-- Comentários e JSDoc em **português** no código-fonte; a skill pública (`skills/jsweb-ui/SKILL.md`) é em **inglês**; `README`, `PROJECT` e `CHANGELOG` em **português**.
-- Não use `any` onde um tipo preciso for viável; os internos do parser usam `any` para o contexto dinâmico.
-- Commits no padrão Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `build:`, `chore:`).
-- Versões seguem SemVer; registre mudanças em `CHANGELOG.md` antes de publicar.
+- Strict TypeScript, ESM modules, `ESNext` target/module.
+- Prettier: no semicolons, single quotes, 2-space indentation, 80-character print width (`npm run format`).
+- Functional, modular architecture; preserve the `reactivity` / `parser` / `evaluator` separation.
+- Use **American English** across all source comments, JSDoc, test descriptions, documentation (`README.md`, `PROJECT.md`, `CHANGELOG.md`, `AGENTS.md`), and the public skill (`skills/jsweb-ui/SKILL.md`).
+- Avoid `any` where a precise type is practical; parser internals use `any` for dynamic template contexts.
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `build:`, `chore:`).
+- Versioning follows SemVer; record notable changes in `CHANGELOG.md` before publishing.
 
-## 8. Checklist para alterar ou criar diretiva
+## 8. Checklist for Adding or Modifying a Directive
 
-1. Implemente em `src/parser.ts`, integrando ao fluxo correto (`parseNode` para diretivas estruturais; `processAttributes` para as demais).
-2. Trate as duas grafias (`ui:x` e `:x`, ou `ui@x` e `@x`) quando aplicável; `ui-cloak` é a exceção intencional, sem shorthand.
-3. Garanta a ordem de detecção antes do fallback genérico de bind de atributo.
-4. Crie efeitos com `bindEffect` e registre cleanup de listeners/refs.
-5. Remova os atributos do DOM após a inicialização.
-6. Preserve herança/sombreamento de contexto e o comportamento de `$index`/`$key` em listas.
-7. Atualize a documentação: `README.md`, `PROJECT.md`, `skills/jsweb-ui/SKILL.md` e `CHANGELOG.md`.
-8. Rode `npm run format`, `npm test` e `npm run build`.
-9. Valide manualmente o caso de uso em `index.html` com `npm run dev` (incluindo remoção de itens/condicionais para checar vazamentos).
+1. Implement in `src/parser.ts`, integrating into the appropriate step (`parseNode` for structural directives; `processAttributes` for others).
+2. Support both syntaxes (`ui:x` and `:x`, or `ui@x` and `@x`) when applicable; `ui-cloak` is the intentional exception with no shorthand.
+3. Ensure detection runs before the generic native attribute binding fallback.
+4. Create reactive effects with `bindEffect` and register cleanup for listeners/refs.
+5. Remove directive attributes from the DOM after initialization.
+6. Preserve context inheritance/shadowing and `$index`/`$key` behavior inside loops.
+7. Update documentation: `README.md`, `PROJECT.md`, `skills/jsweb-ui/SKILL.md`, and `CHANGELOG.md`.
+8. Run `npm run format`, `npm test`, and `npm run build`.
+9. Manually verify the use case in `index.html` with `npm run dev` (including removing list items and conditionals to check for leaks).
 
-## 9. Sincronização de documentação
+## 9. Documentation Synchronization
 
-O projeto mantém quatro documentos que devem permanecer coerentes entre si e com `src/`:
+The project maintains four documents that must stay synchronized with one another and with `src/`:
 
-| Arquivo                    | Público       | Conteúdo                                         |
-| :------------------------- | :------------ | :----------------------------------------------- |
-| `README.md`                | Usuários/devs | Instalação, diretivas, exemplos e API.           |
-| `PROJECT.md`               | Mantenedores  | Especificação técnica e decisões arquiteturais.  |
-| `skills/jsweb-ui/SKILL.md` | Agentes de IA | Referência operacional, regras e padrões de uso. |
-| `CHANGELOG.md`             | Todos         | Mudanças notáveis no padrão Keep a Changelog.    |
+| File                       | Audience         | Contents                                             |
+| :------------------------- | :--------------- | :--------------------------------------------------- |
+| `README.md`                | Users / devs     | Installation, directives, examples, and API.         |
+| `PROJECT.md`               | Maintainers      | Technical specification and architectural decisions. |
+| `skills/jsweb-ui/SKILL.md` | AI coding agents | Operational reference, rules, and usage patterns.    |
+| `CHANGELOG.md`             | Everyone         | Notable changes in Keep a Changelog format.          |
 
-Há um workflow detalhado em `.agents/skills/update-documentation/SKILL.md`; use-o quando a tarefa for atualizar documentação. Observação: alguns links desse arquivo usam caminhos absolutos antigos de Windows (`d:/Projetos/...`); trate-os como relativos à raiz deste repositório. Após atualizar docs, rode `npm run format` e `npm run build` e confirme que `dist/README.md`, `dist/CHANGELOG.md` e `dist/SKILL.md` foram regravados.
+A detailed workflow lives in `.agents/skills/update-documentation/SKILL.md`; follow it whenever updating documentation. After editing docs, run `npm run format` and `npm run build`, and confirm `dist/README.md`, `dist/CHANGELOG.md`, and `dist/SKILL.md` were updated.
 
-## 10. Pegadinhas conhecidas
+## 10. Known Gotchas
 
-- `evaluate` falha silenciosamente (`undefined`); se um binding “não aparece”, verifique erros de sintaxe e o contexto disponível, e use `evaluateEvent`/console para eventos.
-- `createScope` injeta `$el`, `$emit` e `$refs` **no objeto de contexto recebido**; reutilizar o mesmo objeto em múltiplas montagens compartilha `$refs`.
-- `:if` não limpa efeitos ao esconder o elemento; não presuma que efeitos internos pararam. Só a remoção via `cleanupTree` os encerra.
-- `:for` substitui o elemento original por um clone por item; atributos no próprio elemento do loop são processados no clone.
-- `processAttributes` trata qualquer `ui:`/`:` desconhecido como bind de atributo — uma nova diretiva precisa ser reconhecida antes desse fallback.
-- `.outside` adiciona listener no `document`; sem cleanup (ou guarda `isConnected`) ele continua vivo após o nó sair do DOM.
-- `ui-cloak` só é removido se a subárvore for parseada; com `:scope` avaliando falsy, o elemento permanece oculto (comportamento seguro, pois o conteúdo não foi processado).
-- `crypto.randomUUID()` é usado como âncora de `:if`/`:for`; requer ambiente moderno/secure context.
-- `new Function` + `with` é intencional (sandbox de expressões) e incompatível com CSP restritiva.
-- `Scope.$refs` é `protected` e `Scope.$el` é apenas `declare`; a atribuição real acontece no parser.
+- `evaluate` fails silently (`undefined`); if a binding "doesn't show up," check expression syntax and available context, and watch the console for `evaluateEvent` warnings.
+- `createScope` injects `$el`, `$emit`, and `$refs` **onto the passed context object**; reusing the same object across multiple mounts shares `$refs`.
+- `:if` does not clean up effects when hiding an element; do not assume inner effects stop immediately. Only `cleanupTree` stops them.
+- `:for` replaces the original element with one clone per item; attributes on the looped element itself are processed on each clone.
+- `processAttributes` treats any unknown `ui:`/`:` attribute as a native attribute binding—any new directive must be matched before that fallback.
+- `.outside` attaches a listener to `document`; without cleanup (or the `isConnected` guard), it stays active after the node leaves the DOM.
+- `ui-cloak` is removed only when the subtree is parsed; if `:scope` evaluates falsy, the element stays cloaked (safe behavior, since its content was not processed).
+- `crypto.randomUUID()` is used for `:if`/`:for` anchors; requires a modern runtime / secure context.
+- `new Function` + `with` is intentional (expression sandboxing) and incompatible with strict CSP policies disallowing `unsafe-eval`.
+- `Scope.$refs` is `protected` and `Scope.$el` is `declare`-only; actual assignment happens in the parser.

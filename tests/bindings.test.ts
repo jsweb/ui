@@ -3,7 +3,7 @@ import { reactive } from '../src/index'
 import { mount } from './helpers/mount'
 
 describe('two-way binding (:bind)', () => {
-  it('sincroniza input de texto nos dois sentidos', () => {
+  it('syncs text input in both directions', () => {
     const state = reactive({ name: 'Ada' })
     const { host } = mount(
       `<input id="input" type="text" :bind="name" />`,
@@ -22,7 +22,7 @@ describe('two-way binding (:bind)', () => {
     expect(input.value).toBe('Lin')
   })
 
-  it('sincroniza textarea', () => {
+  it('syncs textarea', () => {
     const state = reactive({ bio: 'hello' })
     const { host } = mount(
       `<textarea id="textarea" ui:bind="bio"></textarea>`,
@@ -38,7 +38,7 @@ describe('two-way binding (:bind)', () => {
     expect(state.bio).toBe('world')
   })
 
-  it('sincroniza checkbox como booleano no evento change', () => {
+  it('syncs checkbox as a boolean on change events', () => {
     const state = reactive({ accepted: false })
     const { host } = mount(
       `<input id="checkbox" type="checkbox" :bind="accepted" />`,
@@ -56,7 +56,7 @@ describe('two-way binding (:bind)', () => {
     expect(checkbox.checked).toBe(false)
   })
 
-  it('sincroniza radios comparando o value com o estado', () => {
+  it('syncs radio inputs by comparing value with state', () => {
     const state = reactive({ plan: 'pro' })
     const { host } = mount(
       `<input id="free" type="radio" name="plan" value="free" :bind="plan" />
@@ -77,12 +77,12 @@ describe('two-way binding (:bind)', () => {
     expect(pro.checked).toBe(false)
   })
 
-  it('sincroniza select no evento change', () => {
+  it('syncs select elements on change events', () => {
     const state = reactive({ country: 'BR' })
     const { host } = mount(
       `<select id="select" :bind="country">
-        <option value="BR">Brasil</option>
-        <option value="US">EUA</option>
+        <option value="BR">Brazil</option>
+        <option value="US">USA</option>
       </select>`,
       state,
     )
